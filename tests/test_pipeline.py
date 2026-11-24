@@ -1,19 +1,57 @@
-"""Offline tests: parsing, upserting, resuming and graph building."""
+"""Offline tests: parsing, upserting, resuming, affiliations and graphs."""
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from mtmt_scraper.api import JSON, Page
+from mtmt_scraper.affiliations import backfill_affiliations, count_missing
+from mtmt_scraper.api import Page
 from mtmt_scraper.db import make_session_factory
 from mtmt_scraper.download import download, store_publications
-from mtmt_scraper.graph import GraphOptions, build_coauthor_graph
-from mtmt_scraper.institutes import _years_from_label
-from mtmt_scraper.models import Authorship, Publication, SyncState
+from mtmt_scraper.graph import GraphOptions, build_coauthor_graph, build_graph
+from mtmt_scraper.institutes import (
+    crawl_institute_tree,
+    find_institutes,
+    institute_tree,
+    unit_anchors,
+)
+from mtmt_scraper.models import (
+    Author,
+    Authorship,
+    AuthorshipAffiliation,
+    Institute,
+    Publication,
+    SyncState,
+)
+from mtmt_scraper.parse import parse_publication
+from mtmt_scraper.schemas import (
+    AuthorshipRecord,
+    InstituteRecord,
+    PublicationList,
+    PublicationRecord,
+)
+from mtmt_scraper.upsert import JSON
+
+# University 1 -> faculties 2, 3; faculty 2 -> departments 4, 5.
+TREE: dict[int, list[int]] = {1: [2, 3], 2: [4, 5]}
+EXTERNAL = 99  # a unit of another university
+
+
+def _inst(mtid: int) -> InstituteRecord:
+    return InstituteRecord.model_validate(
+        {
+            "mtid": mtid,
+            "name": f"Unit {mtid}",
+            "label": f"Unit {mtid} [2000-]",
+            "childrenCount": len(TREE.get(mtid, [])),
+            "type": {"label": "Kar"},
+        }
+    )
 
 
 def _authorship(mtid: int, pos: int, author_id: int | None) -> JSON:
@@ -31,16 +69,18 @@ def _authorship(mtid: int, pos: int, author_id: int | None) -> JSON:
     return a
 
 
-def _pub(mtid: int, year: int, author_ids: list[int | None]) -> JSON:
-    return {
-        "mtid": mtid,
-        "title": f"Paper {mtid}",
-        "publishedYear": year,
-        "identifiers": [{"source": {"name": "DOI"}, "idValue": f"10.1/{mtid}"}],
-        "authorships": [
-            _authorship(mtid * 100 + i, i + 1, a) for i, a in enumerate(author_ids)
-        ],
-    }
+def _pub(mtid: int, year: int, author_ids: list[int | None]) -> PublicationRecord:
+    return PublicationRecord.model_validate(
+        {
+            "mtid": mtid,
+            "title": f"Paper {mtid}",
+            "publishedYear": year,
+            "identifiers": [{"source": {"name": "DOI"}, "idValue": f"10.1/{mtid}"}],
+            "authorships": [
+                _authorship(mtid * 100 + i, i + 1, a) for i, a in enumerate(author_ids)
+            ],
+        }
+    )
 
 
 @pytest.fixture
@@ -49,11 +89,20 @@ def session(tmp_path: Path) -> Session:
 
 
 class FakeClient:
-    """Serves fixed records with keyset paging, optionally failing once."""
+    """In-memory stand-in for ``MtmtClient`` with keyset paging."""
 
-    def __init__(self, records: list[JSON], fail_after: int | None = None) -> None:
-        self.records = sorted(records, key=lambda r: r["mtid"])
-        self.calls = 0
+    def __init__(
+        self,
+        records: list[PublicationRecord],
+        *,
+        units: dict[int, list[int]] | None = None,
+        fail_after: int | None = None,
+    ) -> None:
+        self.records = sorted(records, key=lambda r: r.mtid)
+        self.units = units or {}
+        """author mtid -> affiliation unit ids"""
+        self.pub_calls = 0
+        self.child_calls = 0
         self.fail_after = fail_after
 
     def publications_page(
@@ -64,22 +113,117 @@ class FakeClient:
         after_mtid: int,
         core_only: bool = True,
         size: int = 100,
-    ) -> Page:
-        self.calls += 1
-        if self.fail_after is not None and self.calls > self.fail_after:
+    ) -> Page[PublicationRecord]:
+        self.pub_calls += 1
+        if self.fail_after is not None and self.pub_calls > self.fail_after:
             raise ConnectionError("boom")
         rest = [
-            r
-            for r in self.records
-            if r["publishedYear"] == year and r["mtid"] > after_mtid
+            r for r in self.records if r.published_year == year and r.mtid > after_mtid
         ]
-        return Page(content=rest[:size], total=len(rest))
+        return Page(rest[:size], len(rest))
+
+    def authorships_page(
+        self, *, publication_ids: Sequence[int], after_mtid: int
+    ) -> Page[AuthorshipRecord]:
+        out = [
+            a.model_copy(
+                update={
+                    "orcid": f"0000-{a.author.mtid}" if a.author else None,
+                    "affiliation": "Somewhere, Hungary",
+                    "organizations": [
+                        _inst(u)
+                        for u in self.units.get(a.author.mtid if a.author else -1, [])
+                    ],
+                }
+            )
+            for r in self.records
+            if r.mtid in publication_ids
+            for a in r.authorships
+            if a.mtid > after_mtid
+        ]
+        out.sort(key=lambda a: a.mtid)
+        return Page(out[:100], len(out))
+
+    def root_institutes(self) -> list[InstituteRecord]:
+        return [_inst(1)]
+
+    def institute(self, mtid: int) -> InstituteRecord:
+        return _inst(mtid)
+
+    def institute_children_page(
+        self, *, parent_id: int, after_mtid: int
+    ) -> Page[InstituteRecord]:
+        self.child_calls += 1
+        kids = [_inst(c) for c in TREE.get(parent_id, []) if c > after_mtid]
+        return Page(kids, len(kids))
 
 
-def test_years_from_label() -> None:
-    assert _years_from_label("Semmelweis Egyetem SE [2000-]") == (2000, None)
-    assert _years_from_label("BME [1949-2000]") == (1949, 2000)
-    assert _years_from_label("No years") == (None, None)
+def _count(session: Session, model: type) -> int:
+    return session.scalar(select(func.count()).select_from(model)) or 0
+
+
+def test_valid_years_from_label() -> None:
+    def years(label: str) -> tuple[int | None, int | None]:
+        return InstituteRecord(mtid=1, label=label).valid_years()
+
+    assert years("Semmelweis Egyetem SE [2000-]") == (2000, None)
+    assert years("BME [1949-2000]") == (1949, 2000)
+    assert years("No years") == (None, None)
+
+
+def test_parse_api_json() -> None:
+    """camelCase API JSON -> models -> rows; unknown fields are ignored."""
+    data: JSON = {
+        "paging": {"totalElements": 5000, "totalUncutElements": 5512},
+        "content": [
+            {
+                "mtid": 7,
+                "otype": "JournalArticle",
+                "publishedYear": 2024,
+                "subType": {"name": "Szakcikk", "nameEng": "Article"},
+                "journal": {"mtid": 3, "label": "J", "pIssn": "1", "eIssn": "2"},
+                "identifiers": [
+                    {"source": {"name": "PubMed"}, "idValue": "42"},
+                    {"source": {"name": "DOI"}, "idValue": "10.1/x"},
+                ],
+                "languages": [{"label": "Angol", "nameEng": "English"}],
+                "keywords": [{"label": "pH"}],
+                "ratingsForSort": "Q1",
+                "template": "<div>ignored</div>",
+                "authorships": [
+                    {
+                        **_authorship(70, 1, 5),
+                        "first": True,
+                        "corresponding": True,
+                        "share": 0.5,
+                    },
+                    {
+                        "otype": "OrgAuthorship",
+                        "mtid": 71,
+                        "authorTyped": False,
+                        "corresponding": None,  # the API does send nulls
+                        "organizations": None,
+                    },
+                ],
+            }
+        ],
+    }
+    resp = PublicationList.model_validate(data)
+    assert resp.paging.total == 5512
+    parsed = parse_publication(resp.content[0], data["content"][0])
+    row = parsed.publication
+    assert (row["doi"], row["pubmed_id"], row["issn"]) == ("10.1/x", "42", "1")
+    assert (row["subtype"], row["languages"], row["keywords"]) == (
+        "Article",
+        ["English"],
+        ["pH"],
+    )
+    assert row["best_quartile"] == "Q1"
+    assert "template" not in row["raw"]
+    first, org = parsed.authorships
+    assert first["author_id"] == 5 and first["is_first"] and first["is_corresponding"]
+    assert org["kind"] == "org" and org["author_id"] is None
+    assert [a["mtid"] for a in parsed.authors] == [5]
 
 
 def test_upsert_is_idempotent(session: Session) -> None:
@@ -87,39 +231,83 @@ def test_upsert_is_idempotent(session: Session) -> None:
     store_publications(session, recs, institute_id=252)
     store_publications(session, recs, institute_id=252)
     session.commit()
-    assert session.scalar(select(func.count()).select_from(Publication)) == 2
-    assert session.scalar(select(func.count()).select_from(Authorship)) == 4
+    assert _count(session, Publication) == 2
+    assert _count(session, Authorship) == 4
     pub = session.get(Publication, 1)
     assert pub is not None and pub.doi == "10.1/1"
 
 
 def test_download_resumes_after_failure(session: Session) -> None:
     recs = [_pub(i, 2021, [1, 2]) for i in range(1, 8)]
-    flaky = FakeClient(recs, fail_after=2)
+    units = {1: [4], 2: [EXTERNAL]}
+    flaky = FakeClient(recs, units=units, fail_after=2)
     with pytest.raises(ConnectionError):
         download(
-            session,
-            flaky,
-            institute_id=252,
-            year_from=2021,
-            year_to=2021,
-            page_size=3,
+            session, flaky, institute_id=252, year_from=2021, year_to=2021, page_size=3
         )
     state = session.get(SyncState, (252, 2021, True))
     assert state is not None and state.fetched == 6 and not state.done
 
-    ok = FakeClient(recs)
+    ok = FakeClient(recs, units=units)
     n = download(
-        session,
-        ok,
-        institute_id=252,
-        year_from=2021,
-        year_to=2021,
-        page_size=3,
+        session, ok, institute_id=252, year_from=2021, year_to=2021, page_size=3
     )
     assert n == 1
-    assert ok.calls == 1
-    assert session.scalar(select(func.count()).select_from(Publication)) == 7
+    assert ok.pub_calls == 1
+    assert _count(session, Publication) == 7
+    # Affiliations were stored for every page, including the interrupted run.
+    assert count_missing(session) == 0
+    assert _count(session, AuthorshipAffiliation) == 14
+    author = session.get(Author, 1)
+    assert author is not None and author.orcid == "0000-1"
+
+
+def test_backfill_affiliations(session: Session) -> None:
+    recs = [_pub(i, 2021, [1, 2]) for i in range(1, 5)]
+    client = FakeClient(recs, units={1: [4]})
+    download(
+        session,
+        client,
+        institute_id=1,
+        year_from=2021,
+        year_to=2021,
+        with_affiliations=False,
+    )
+    assert count_missing(session) == 4
+    assert backfill_affiliations(session, client, batch=3) == 4
+    assert count_missing(session) == 0
+    assert _count(session, AuthorshipAffiliation) == 4
+    # Re-downloading replaces authorships, so affiliations must be refetched.
+    download(
+        session,
+        client,
+        institute_id=1,
+        year_from=2021,
+        year_to=2021,
+        refresh=True,
+        with_affiliations=False,
+    )
+    assert count_missing(session) == 4
+
+
+def test_crawl_is_restartable_and_tree(session: Session) -> None:
+    client = FakeClient([])
+    assert crawl_institute_tree(session, client, 1) == 2  # units 1 and 2
+    assert client.child_calls == 2
+    assert crawl_institute_tree(session, client, 1) == 0  # nothing left
+    assert client.child_calls == 2
+    assert [(d, i.mtid) for d, i in institute_tree(session, 1)] == [
+        (0, 1),
+        (1, 2),
+        (2, 4),
+        (2, 5),
+        (1, 3),
+    ]
+    assert unit_anchors(session, 1, None) == {1: 1, 2: 2, 3: 3, 4: 4, 5: 5}
+    assert unit_anchors(session, 1, 1) == {1: 1, 2: 2, 3: 3, 4: 2, 5: 2}
+    child = session.get(Institute, 4)
+    assert child is not None and child.kind == "Kar"
+    assert [i.mtid for i in find_institutes(session, "unit 5")] == [5]
 
 
 def test_coauthor_graph(session: Session) -> None:
@@ -145,3 +333,38 @@ def test_coauthor_graph(session: Session) -> None:
     )
     assert g2.has_edge("a:10", "name:famnone, x")
     assert g2.number_of_nodes() == 6
+
+
+def test_affiliation_scoped_graphs(session: Session) -> None:
+    # Authors 1, 2 in dept 4; 3 in dept 5; 4 in faculty 3; 9 is external.
+    units = {1: [4], 2: [4], 3: [5], 4: [3], 9: [EXTERNAL]}
+    recs = [
+        _pub(1, 2020, [1, 2, 9]),
+        _pub(2, 2020, [1, 3]),
+        _pub(3, 2020, [3, 4, 9]),
+    ]
+    client = FakeClient(recs, units=units)
+    crawl_institute_tree(session, client, 1)
+    download(session, client, institute_id=1, year_from=2020, year_to=2020)
+
+    # Only university-affiliated authors: the external co-author 9 disappears,
+    # but the Newman weight still uses the full team size (3).
+    g = build_coauthor_graph(session, GraphOptions(affiliated_with=1))
+    assert set(g.nodes) == {"a:1", "a:2", "a:3", "a:4"}
+    assert g.edges["a:1", "a:2"]["newman_weight"] == pytest.approx(0.5)
+    assert g.nodes["a:1"]["unit"] == 4
+    assert g.nodes["a:1"]["unit_label"] == "Unit 4 [2000-]"
+
+    # Department network.
+    rep = build_graph(session, GraphOptions(affiliated_with=1, level="institute"))
+    assert set(rep.graph.nodes) == {"i:4", "i:5", "i:3"}
+    assert rep.graph.edges["i:4", "i:5"]["weight"] == 1
+    assert rep.graph.nodes["i:4"]["papers"] == 2
+
+    # Rolled up to faculties: departments 4 and 5 merge into faculty 2.
+    rep = build_graph(
+        session, GraphOptions(affiliated_with=1, level="institute", unit_depth=1)
+    )
+    assert set(rep.graph.nodes) == {"i:2", "i:3"}
+    assert rep.graph.edges["i:2", "i:3"]["weight"] == 1
+    assert rep.graph.nodes["i:2"]["papers"] == 3

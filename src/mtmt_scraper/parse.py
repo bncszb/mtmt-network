@@ -1,23 +1,45 @@
-"""Turn MTMT API publication records into table rows."""
+"""Turn validated API records into table rows."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, cast
 
-from mtmt_scraper.api import JSON
 from mtmt_scraper.models import utcnow
-
-type Row = dict[str, Any]
+from mtmt_scraper.schemas import AuthorshipRecord, InstituteRecord, PublicationRecord
+from mtmt_scraper.upsert import JSON, Row
 
 _RAW_DROP = {"template", "template2"}
 
-_IDENTIFIER_COLUMNS = {
-    "DOI": "doi",
-    "PubMed": "pubmed_id",
-    "Scopus": "scopus_id",
-    "WoS": "wos_id",
-}
+
+# --- institutes ------------------------------------------------------------
+
+
+def institute_snippet_row(inst: InstituteRecord) -> Row:
+    """Columns available on every institute snippet (e.g. in affiliations)."""
+    valid_from, valid_to = inst.valid_years()
+    return {
+        "mtid": inst.mtid,
+        "name": inst.name or inst.label,
+        "name_eng": inst.name_eng,
+        "label": inst.label,
+        "children_count": inst.children_count,
+        "valid_from_year": valid_from,
+        "valid_to_year": valid_to,
+        "updated_at": utcnow(),
+    }
+
+
+def institute_full_row(inst: InstituteRecord) -> Row:
+    """Snippet columns plus those only present on full institute records."""
+    return {
+        **institute_snippet_row(inst),
+        "abbreviation": inst.abbreviation,
+        "kind": inst.type.label if inst.type else None,
+        "is_root": inst.root,
+    }
+
+
+# --- publications ----------------------------------------------------------
 
 
 @dataclass(slots=True)
@@ -27,97 +49,77 @@ class ParsedPublication:
     authorships: list[Row] = field(default_factory=list)
 
 
-def _obj(value: object) -> JSON:
-    return cast(JSON, value) if isinstance(value, dict) else {}
+def authorship_row(a: AuthorshipRecord, publication_id: int) -> Row:
+    return {
+        "mtid": a.mtid,
+        "publication_id": publication_id,
+        "author_id": a.author.mtid if a.author else None,
+        "position": a.list_position,
+        "family_name": a.family_name,
+        "given_name": a.given_name,
+        "label": a.label,
+        "kind": "org" if a.otype == "OrgAuthorship" else "person",
+        "role": a.type.label if a.type else None,
+        "is_author": a.author_typed,
+        "is_first": a.first,
+        "is_last": a.last,
+        "is_corresponding": a.corresponding,
+        "share": a.share,
+    }
 
 
-def _objs(value: object) -> list[JSON]:
-    if not isinstance(value, list):
-        return []
-    return [cast(JSON, v) for v in cast(list[object], value) if isinstance(v, dict)]
-
-
-def _identifiers(pub: JSON) -> dict[str, str | None]:
-    out: dict[str, str | None] = dict.fromkeys(_IDENTIFIER_COLUMNS.values())
-    for ident in _objs(pub.get("identifiers")):
-        source = _obj(ident.get("source")).get("name")
-        column = _IDENTIFIER_COLUMNS.get(str(source))
-        if column and out[column] is None and ident.get("idValue"):
-            out[column] = str(ident["idValue"])
-    return out
-
-
-def parse_publication(pub: JSON, *, store_raw: bool = False) -> ParsedPublication:
-    mtid = int(pub["mtid"])
-    journal = _obj(pub.get("journal"))
-    subtype = _obj(pub.get("subType"))
+def parse_publication(
+    pub: PublicationRecord, raw: JSON | None = None
+) -> ParsedPublication:
+    """Rows for a publication; ``raw`` (minus HTML templates) is stored if given."""
+    journal, subtype = pub.journal, pub.sub_type
     publication: Row = {
-        "mtid": mtid,
-        "title": pub.get("title"),
-        "published_year": pub.get("publishedYear"),
-        "otype": pub.get("otype"),
-        "type_label": _obj(pub.get("type")).get("label"),
-        "subtype": subtype.get("nameEng") or subtype.get("name"),
-        "category": _obj(pub.get("category")).get("label"),
-        "core": pub.get("core"),
-        "status": pub.get("status"),
-        "first_author": pub.get("firstAuthor"),
-        "author_count": pub.get("authorCount"),
-        "journal_id": journal.get("mtid"),
-        "journal": journal.get("label"),
-        "issn": journal.get("pIssn"),
-        "eissn": journal.get("eIssn"),
-        "volume": pub.get("volume"),
-        **_identifiers(pub),
+        "mtid": pub.mtid,
+        "title": pub.title,
+        "published_year": pub.published_year,
+        "otype": pub.otype,
+        "type_label": pub.type.label if pub.type else None,
+        "subtype": (subtype.name_eng or subtype.name) if subtype else None,
+        "category": pub.category.label if pub.category else None,
+        "core": pub.core,
+        "status": pub.status,
+        "first_author": pub.first_author,
+        "author_count": pub.author_count,
+        "journal_id": journal.mtid if journal else None,
+        "journal": journal.label if journal else None,
+        "issn": journal.p_issn if journal else None,
+        "eissn": journal.e_issn if journal else None,
+        "volume": pub.volume,
+        "doi": pub.identifier("DOI"),
+        "pubmed_id": pub.identifier("PubMed"),
+        "scopus_id": pub.identifier("Scopus"),
+        "wos_id": pub.identifier("WoS"),
         "languages": [
-            str(lang.get("nameEng") or lang.get("label"))
-            for lang in _objs(pub.get("languages"))
+            name for lang in pub.languages if (name := lang.name_eng or lang.label)
         ],
-        "keywords": [str(k.get("label")) for k in _objs(pub.get("keywords"))],
-        "abstract": pub.get("abstractText"),
-        "best_quartile": pub.get("ratingsForSort"),
-        "oa_type": pub.get("oaType"),
-        "citation_count": pub.get("citationCount"),
-        "independent_citation_count": pub.get("independentCitationCount"),
-        "citation_label": pub.get("label"),
-        "created": pub.get("created"),
-        "last_modified": pub.get("lastModified"),
-        "raw": {k: v for k, v in pub.items() if k not in _RAW_DROP}
-        if store_raw
-        else None,
+        "keywords": [k.label for k in pub.keywords if k.label],
+        "abstract": pub.abstract_text,
+        "best_quartile": pub.ratings_for_sort,
+        "oa_type": pub.oa_type,
+        "citation_count": pub.citation_count,
+        "independent_citation_count": pub.independent_citation_count,
+        "citation_label": pub.label,
+        "created": pub.created,
+        "last_modified": pub.last_modified,
+        "raw": {k: v for k, v in raw.items() if k not in _RAW_DROP} if raw else None,
         "fetched_at": utcnow(),
     }
     parsed = ParsedPublication(publication=publication)
-
-    for a in _objs(pub.get("authorships")):
-        author = _obj(a.get("author"))
-        author_id = int(author["mtid"]) if author.get("mtid") is not None else None
-        if author_id is not None:
+    for a in pub.authorships:
+        if a.author:
             parsed.authors.append(
                 {
-                    "mtid": author_id,
-                    "family_name": author.get("familyName"),
-                    "given_name": author.get("givenName"),
-                    "label": str(author.get("label") or ""),
+                    "mtid": a.author.mtid,
+                    "family_name": a.author.family_name,
+                    "given_name": a.author.given_name,
+                    "label": a.author.label,
                     "updated_at": utcnow(),
                 }
             )
-        parsed.authorships.append(
-            {
-                "mtid": int(a["mtid"]),
-                "publication_id": mtid,
-                "author_id": author_id,
-                "position": a.get("listPosition"),
-                "family_name": a.get("familyName"),
-                "given_name": a.get("givenName"),
-                "label": a.get("label"),
-                "kind": "org" if a.get("otype") == "OrgAuthorship" else "person",
-                "role": _obj(a.get("type")).get("label"),
-                "is_author": bool(a.get("authorTyped")),
-                "is_first": bool(a.get("first")),
-                "is_last": bool(a.get("last")),
-                "is_corresponding": bool(a.get("corresponding")),
-                "share": a.get("share"),
-            }
-        )
+        parsed.authorships.append(authorship_row(a, pub.mtid))
     return parsed

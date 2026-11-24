@@ -9,30 +9,36 @@ year costs one request and picks up publications added since.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
 from sqlalchemy import delete, func, select
-from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
-from mtmt_scraper.api import JSON, MAX_PAGE_SIZE, Page
+from mtmt_scraper.affiliations import (
+    AuthorshipSource,
+    fetch_authorships,
+    store_affiliations,
+)
+from mtmt_scraper.api import MAX_PAGE_SIZE, Page
 from mtmt_scraper.models import (
     Author,
     Authorship,
-    Base,
+    AuthorshipAffiliation,
+    Institute,
+    InstituteLink,
     Publication,
     PublicationInstitute,
     SyncState,
     utcnow,
 )
-from mtmt_scraper.parse import Row, parse_publication
+from mtmt_scraper.parse import parse_publication
+from mtmt_scraper.schemas import PublicationRecord
+from mtmt_scraper.upsert import JSON, Row, chunks, upsert
 
-_CHUNK = 500  # rows per INSERT, keeps us under SQLite's bound-variable limit
 
-
-class PublicationSource(Protocol):
+class PublicationSource(AuthorshipSource, Protocol):
     """What the downloader needs from a client (``MtmtClient`` satisfies it)."""
 
     def publications_page(
@@ -43,7 +49,7 @@ class PublicationSource(Protocol):
         after_mtid: int,
         core_only: bool = ...,
         size: int = ...,
-    ) -> Page: ...
+    ) -> Page[PublicationRecord]: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,46 +61,26 @@ class Progress:
     done: bool
 
 
-def _chunks(rows: Sequence[Row], size: int = _CHUNK) -> Iterator[Sequence[Row]]:
-    for i in range(0, len(rows), size):
-        yield rows[i : i + size]
-
-
-def _upsert(
-    session: Session,
-    model: type[Base],
-    rows: Sequence[Row],
-    keys: Iterable[str],
-    *,
-    skip_update: Iterable[str] = (),
-) -> None:
-    if not rows:
-        return
-    keys = list(keys)
-    no_update = {*keys, *skip_update}
-    for chunk in _chunks(rows):
-        stmt = insert(model).values(list(chunk))
-        update = {c: stmt.excluded[c] for c in chunk[0] if c not in no_update}
-        stmt = (
-            stmt.on_conflict_do_update(index_elements=keys, set_=update)
-            if update
-            else stmt.on_conflict_do_nothing(index_elements=keys)
-        )
-        session.execute(stmt)
-
-
 def store_publications(
     session: Session,
-    records: Sequence[JSON],
+    records: Sequence[PublicationRecord],
     *,
     institute_id: int,
-    store_raw: bool = False,
+    raw: Sequence[JSON] = (),
 ) -> None:
-    """Upsert a batch of API publication records (does not commit)."""
-    parsed = [parse_publication(r, store_raw=store_raw) for r in records]
+    """Upsert a batch of API publication records (does not commit).
+
+    ``raw`` (parallel to ``records``) is stored in ``publications.raw`` when
+    given; otherwise any previously stored raw record is kept.
+    """
+    store_raw = bool(raw)
+    parsed = [
+        parse_publication(r, raw[i] if store_raw else None)
+        for i, r in enumerate(records)
+    ]
     if not parsed:
         return
-    pub_ids = [p.publication["mtid"] for p in parsed]
+    pub_ids = [r.mtid for r in records]
 
     # Deduplicate authors within the batch (same person on many papers).
     authors: dict[int, Row] = {}
@@ -102,18 +88,20 @@ def store_publications(
         for a in p.authors:
             authors[a["mtid"]] = a
 
-    _upsert(
+    upsert(
         session,
         Publication,
-        [p.publication for p in parsed],
+        # Authorships are replaced below, which drops their affiliations.
+        [{**p.publication, "affiliations_fetched_at": None} for p in parsed],
         ["mtid"],
         skip_update=() if store_raw else ("raw",),
     )
-    _upsert(session, Author, list(authors.values()), ["mtid"])
+    upsert(session, Author, list(authors.values()), ["mtid"])
     # Author lists can change upstream: replace them wholesale.
-    session.execute(delete(Authorship).where(Authorship.publication_id.in_(pub_ids)))
-    _upsert(session, Authorship, [a for p in parsed for a in p.authorships], ["mtid"])
-    _upsert(
+    for ids in chunks(pub_ids):
+        session.execute(delete(Authorship).where(Authorship.publication_id.in_(ids)))
+    upsert(session, Authorship, [a for p in parsed for a in p.authorships], ["mtid"])
+    upsert(
         session,
         PublicationInstitute,
         [{"publication_id": pid, "institute_id": institute_id} for pid in pub_ids],
@@ -149,10 +137,15 @@ def download(
     core_only: bool = True,
     refresh: bool = False,
     store_raw: bool = False,
+    with_affiliations: bool = True,
     page_size: int = MAX_PAGE_SIZE,
     on_progress: Callable[[Progress], Any] | None = None,
 ) -> int:
     """Download all publications of an institute between two years (inclusive).
+
+    With ``with_affiliations`` each page's authorship affiliations are
+    fetched and stored in the same transaction (roughly one extra request per
+    ~10 publications).
 
     Returns the number of records fetched in this run.
     """
@@ -174,15 +167,21 @@ def download(
                 size=page_size,
             )
             store_publications(
-                session, page.content, institute_id=institute_id, store_raw=store_raw
+                session,
+                page.items,
+                institute_id=institute_id,
+                raw=page.raw if store_raw else (),
             )
-            if page.content:
-                state.last_mtid = max(int(r["mtid"]) for r in page.content)
-                state.fetched += len(page.content)
-                fetched_now += len(page.content)
+            if with_affiliations and page.items:
+                ids = [r.mtid for r in page.items]
+                store_affiliations(session, ids, fetch_authorships(client, ids))
+            if page.items:
+                state.last_mtid = max(r.mtid for r in page.items)
+                state.fetched += len(page.items)
+                fetched_now += len(page.items)
             # ``page.total`` counts what is still *after* the cursor.
-            state.total = state.fetched + max(page.total - len(page.content), 0)
-            state.done = len(page.content) < min(page_size, MAX_PAGE_SIZE)
+            state.total = state.fetched + max(page.total - len(page.items), 0)
+            state.done = len(page.items) < min(page_size, MAX_PAGE_SIZE)
             state.updated_at = utcnow()
             session.commit()
             if on_progress:
@@ -206,5 +205,13 @@ def table_counts(session: Session) -> dict[str, int]:
     return {
         model.__tablename__: session.scalar(select(func.count()).select_from(model))
         or 0
-        for model in (Publication, Author, Authorship, PublicationInstitute)
+        for model in (
+            Institute,
+            InstituteLink,
+            Publication,
+            Author,
+            Authorship,
+            AuthorshipAffiliation,
+            PublicationInstitute,
+        )
     }

@@ -5,47 +5,67 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import TracebackType
-from typing import Any, Self, cast
+from typing import Self, cast
 
 import httpx
 
+from mtmt_scraper.config import Settings
+from mtmt_scraper.schemas import (
+    AuthorshipList,
+    AuthorshipRecord,
+    InstituteList,
+    InstituteRecord,
+    InstituteResponse,
+    PublicationList,
+    PublicationRecord,
+)
+from mtmt_scraper.upsert import JSON
+
 logger = logging.getLogger(__name__)
 
-BASE_URL = "https://m2.mtmt.hu/api"
 MAX_PAGE_SIZE = 100
 """The API silently refuses page sizes above 100."""
 
-type JSON = dict[str, Any]
 type Param = tuple[str, str | int | float | None]
+
+_RETRYABLE = {429, 500, 502, 503, 504}
 
 
 @dataclass(frozen=True, slots=True)
-class Page:
-    content: list[JSON]
+class Page[T]:
+    items: list[T]
     total: int
-    """Real number of matches (``totalUncutElements``), not capped at 5000."""
+    """Real number of matches after the cursor (not capped at 5000)."""
+    raw: list[JSON] = field(default_factory=list)
+    """The unparsed records, when the caller may want to store them."""
+
+
+def _keyset(after_mtid: int, size: int = MAX_PAGE_SIZE) -> list[Param]:
+    """Keyset pagination (``sort=mtid,asc`` + ``mtid > after``) instead of page
+    numbers: the API caps any query at 5000 results, but each keyset query
+    starts fresh, so the cap never bites."""
+    return [
+        ("cond", f"mtid;gt;{after_mtid}"),
+        ("sort", "mtid,asc"),
+        ("page", 1),
+        ("size", min(size, MAX_PAGE_SIZE)),
+        ("labelLang", "hun"),
+    ]
 
 
 class MtmtClient:
     """Small synchronous client with retry/backoff and polite throttling."""
 
-    def __init__(
-        self,
-        *,
-        base_url: str = BASE_URL,
-        timeout: float = 60.0,
-        max_retries: int = 5,
-        delay: float = 0.2,
-    ) -> None:
+    def __init__(self, settings: Settings) -> None:
         self._client = httpx.Client(
-            base_url=base_url,
-            timeout=timeout,
+            base_url=settings.api_base_url,
+            timeout=settings.timeout,
             headers={"Accept": "application/json", "User-Agent": "mtmt-scraper"},
         )
-        self._max_retries = max_retries
-        self._delay = delay
+        self._max_retries = settings.max_retries
+        self._delay = settings.request_delay
 
     def __enter__(self) -> Self:
         return self
@@ -66,18 +86,13 @@ class MtmtClient:
         for attempt in range(1, self._max_retries + 1):
             try:
                 resp = self._client.get(path, params=query)
-                if resp.status_code in {429, 500, 502, 503, 504}:
-                    raise httpx.HTTPStatusError(
-                        f"retryable status {resp.status_code}",
-                        request=resp.request,
-                        response=resp,
-                    )
                 resp.raise_for_status()
                 time.sleep(self._delay)
                 return cast(JSON, resp.json())
             except (httpx.TransportError, httpx.HTTPStatusError) as exc:
-                retryable = not isinstance(exc, httpx.HTTPStatusError) or (
-                    exc.response.status_code in {429, 500, 502, 503, 504}
+                retryable = (
+                    not isinstance(exc, httpx.HTTPStatusError)
+                    or exc.response.status_code in _RETRYABLE
                 )
                 if not retryable or attempt == self._max_retries:
                     raise
@@ -92,7 +107,7 @@ class MtmtClient:
                 time.sleep(wait)
         raise AssertionError("unreachable")
 
-    def root_institutes(self) -> list[JSON]:
+    def root_institutes(self) -> list[InstituteRecord]:
         data = self.get(
             "/institute/roots",
             [
@@ -100,14 +115,26 @@ class MtmtClient:
                 ("sort", "name,asc"),
                 ("size", 1000),
                 ("depth", 0),
-                (
-                    "incFields",
-                    "name,nameEng,childrenCount,validFromYear,validToYear",
-                ),
+                ("incFields", "name,nameEng,childrenCount,validFromYear,validToYear"),
                 ("labelLang", "hun"),
             ],
         )
-        return cast(list[JSON], data.get("content", []))
+        return InstituteList.model_validate(data).content
+
+    def institute(self, mtid: int) -> InstituteRecord:
+        data = self.get(f"/institute/{mtid}", [("labelLang", "hun")])
+        return InstituteResponse.model_validate(data).content
+
+    def institute_children_page(
+        self, *, parent_id: int, after_mtid: int
+    ) -> Page[InstituteRecord]:
+        """Direct sub-units of an institute."""
+        data = self.get(
+            "/institute",
+            [("cond", f"parent.parent;eq;{parent_id}"), *_keyset(after_mtid)],
+        )
+        resp = InstituteList.model_validate(data)
+        return Page(resp.content, resp.paging.total)
 
     def publications_page(
         self,
@@ -117,28 +144,29 @@ class MtmtClient:
         after_mtid: int,
         core_only: bool = True,
         size: int = MAX_PAGE_SIZE,
-    ) -> Page:
-        """One page of publications of ``institute_id`` in ``year``.
-
-        Uses keyset pagination (``sort=mtid,asc`` + ``mtid > after_mtid``)
-        instead of page numbers: the API caps any query at 5000 results,
-        but each keyset query starts fresh, so the cap never bites.
-        """
+    ) -> Page[PublicationRecord]:
+        """One page of publications of ``institute_id`` in ``year``."""
         params: list[Param] = [
             ("cond", "published;eq;true"),
             ("cond", f"institutes;inia;{institute_id}"),
             ("cond", f"publishedYear;eq;{year}"),
-            ("cond", f"mtid;gt;{after_mtid}"),
-            ("sort", "mtid,asc"),
-            ("page", 1),
-            ("size", min(size, MAX_PAGE_SIZE)),
-            ("labelLang", "hun"),
+            *_keyset(after_mtid, size),
         ]
         if core_only:
             params.append(("cond", "core;eq;true"))
         data = self.get("/publication", params)
-        paging = cast(JSON, data.get("paging", {}))
-        total = int(
-            paging.get("totalUncutElements") or paging.get("totalElements") or 0
+        resp = PublicationList.model_validate(data)
+        return Page(resp.content, resp.paging.total, raw=data.get("content", []))
+
+    def authorships_page(
+        self, *, publication_ids: Sequence[int], after_mtid: int
+    ) -> Page[AuthorshipRecord]:
+        """Authorships of the given publications, with ``organizations``
+        (structured MTMT affiliations), ``affiliation`` text and ORCID, which
+        the publication listing does not include."""
+        ids = ",".join(str(i) for i in publication_ids)
+        data = self.get(
+            "/authorship", [("cond", f"publication;in;{ids}"), *_keyset(after_mtid)]
         )
-        return Page(content=cast(list[JSON], data.get("content", [])), total=total)
+        resp = AuthorshipList.model_validate(data)
+        return Page(resp.content, resp.paging.total)

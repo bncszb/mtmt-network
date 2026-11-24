@@ -8,16 +8,29 @@ from typing import Annotated
 
 import typer
 
+from mtmt_scraper.affiliations import (
+    BackfillProgress,
+    backfill_affiliations,
+    count_missing,
+)
 from mtmt_scraper.api import MAX_PAGE_SIZE, MtmtClient
+from mtmt_scraper.config import Settings, get_settings
 from mtmt_scraper.db import make_session_factory
 from mtmt_scraper.download import Progress, download, sync_summary, table_counts
 from mtmt_scraper.graph import (
     GraphFormat,
+    GraphLevel,
     GraphOptions,
-    build_coauthor_graph,
+    build_graph,
     write_graph,
 )
-from mtmt_scraper.institutes import find_institutes, update_institutes
+from mtmt_scraper.institutes import (
+    CrawlProgress,
+    crawl_institute_tree,
+    find_institutes,
+    institute_tree,
+    update_institutes,
+)
 
 app = typer.Typer(
     help="Download MTMT publications into SQLite and build co-authorship graphs.",
@@ -27,12 +40,18 @@ institutes_app = typer.Typer(help="Institute list commands.", no_args_is_help=Tr
 app.add_typer(institutes_app, name="institutes")
 
 DbOption = Annotated[
-    Path,
+    Path | None,
     typer.Option(
-        "--db", envvar="MTMT_DB", help="SQLite database file.", dir_okay=False
+        "--db",
+        help="SQLite database file. Default: MTMT_DB / .env / data/mtmt.sqlite.",
+        dir_okay=False,
     ),
 ]
-DEFAULT_DB = Path("data/mtmt.sqlite")
+
+
+def _settings(db: Path | None) -> Settings:
+    settings = get_settings()
+    return settings.model_copy(update={"db": db}) if db else settings
 
 
 @app.callback()
@@ -46,24 +65,29 @@ def _main(
 
 
 @institutes_app.command("update")
-def institutes_update(db: DbOption = DEFAULT_DB) -> None:
-    """Fetch the top-level institute list from MTMT and upsert it."""
-    sessions = make_session_factory(db)
-    with MtmtClient() as client, sessions() as session:
+def institutes_update(db: DbOption = None) -> None:
+    """Fetch the top-level institute list from MTMT and upsert it.
+
+    Use `institutes crawl ID` afterwards for faculties/departments.
+    """
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
+    with MtmtClient(cfg) as client, sessions() as session:
         n = update_institutes(session, client)
-    typer.echo(f"Upserted {n} institutes into {db}")
+    typer.echo(f"Upserted {n} institutes into {cfg.db}")
 
 
 @institutes_app.command("find")
 def institutes_find(
     query: Annotated[str, typer.Argument(help="Name fragment(s) or an mtid.")],
-    db: DbOption = DEFAULT_DB,
+    db: DbOption = None,
     ids_only: Annotated[
         bool, typer.Option("--id", help="Print only the id of the best match.")
     ] = False,
 ) -> None:
     """Look up institute ids by name (case/accent-insensitive, all words must match)."""
-    sessions = make_session_factory(db)
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
     with sessions() as session:
         hits = find_institutes(session, query)
     if not hits:
@@ -81,6 +105,61 @@ def institutes_find(
         typer.echo(f"{inst.mtid:>8}  {inst.label}{eng}")
 
 
+@institutes_app.command("crawl")
+def institutes_crawl(
+    institute: Annotated[int, typer.Argument(help="Root unit mtid, e.g. 252.")],
+    db: DbOption = None,
+    refresh: Annotated[
+        bool, typer.Option("--refresh", help="Re-fetch already crawled units.")
+    ] = False,
+) -> None:
+    """Fetch all sub-units (faculties, departments, ...) of an institute.
+
+    Restartable: re-running skips units whose children are already stored.
+    """
+
+    def report(p: CrawlProgress) -> None:
+        typer.echo(
+            f"  [{p.done_units} done, {p.pending_units} queued] "
+            f"{p.label}: {p.children} sub-units"
+        )
+
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
+    with MtmtClient(cfg) as client, sessions() as session:
+        n = crawl_institute_tree(
+            session, client, institute, refresh=refresh, on_progress=report
+        )
+        size = len(institute_tree(session, institute))
+    typer.echo(f"Crawled {n} units this run; the subtree has {size} units.")
+
+
+@institutes_app.command("tree")
+def institutes_tree_cmd(
+    institute: Annotated[int, typer.Argument(help="Root unit mtid.")],
+    db: DbOption = None,
+    depth: Annotated[
+        int | None, typer.Option("--depth", "-d", help="Maximum depth to show.")
+    ] = None,
+    active: Annotated[
+        bool, typer.Option("--active", help="Hide units that no longer exist.")
+    ] = False,
+) -> None:
+    """Print the stored sub-unit hierarchy (run `institutes crawl` first)."""
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
+    with sessions() as session:
+        rows = institute_tree(session, institute, depth)
+    if not rows:
+        typer.echo(f"Unknown institute {institute}.", err=True)
+        raise typer.Exit(1)
+    for d, inst in rows:
+        if active and inst.valid_to_year is not None:
+            continue
+        kind = f" <{inst.kind}>" if inst.kind else ""
+        typer.echo(f"{'  ' * d}{inst.mtid:>6}  {inst.label}{kind}")
+
+
 @app.command("download")
 def download_cmd(
     institute: Annotated[
@@ -90,7 +169,7 @@ def download_cmd(
     year_to: Annotated[
         int | None, typer.Option("--to", help="Last year (inclusive). Default: --from.")
     ] = None,
-    db: DbOption = DEFAULT_DB,
+    db: DbOption = None,
     all_pubs: Annotated[
         bool,
         typer.Option(
@@ -111,9 +190,20 @@ def download_cmd(
             "--store-raw", help="Also keep the full JSON record (~25 KB/publication)."
         ),
     ] = False,
+    skip_affiliations: Annotated[
+        bool,
+        typer.Option(
+            "--skip-affiliations",
+            help="Don't fetch per-author department affiliations (faster; "
+            "backfill later with `affiliations`).",
+        ),
+    ] = False,
     page_size: Annotated[
-        int, typer.Option(min=1, max=MAX_PAGE_SIZE, help="Records per request.")
-    ] = MAX_PAGE_SIZE,
+        int | None,
+        typer.Option(
+            min=1, max=MAX_PAGE_SIZE, help="Records per request (MTMT_PAGE_SIZE)."
+        ),
+    ] = None,
 ) -> None:
     """Upsert the publications of an institute between two years.
 
@@ -126,8 +216,9 @@ def download_cmd(
         mark = " done" if p.done else ""
         typer.echo(f"  {p.year}: {p.fetched}/{total}{mark}")
 
-    sessions = make_session_factory(db)
-    with MtmtClient() as client, sessions() as session:
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
+    with MtmtClient(cfg) as client, sessions() as session:
         n = download(
             session,
             client,
@@ -137,19 +228,50 @@ def download_cmd(
             core_only=not all_pubs,
             refresh=refresh,
             store_raw=store_raw,
-            page_size=page_size,
+            with_affiliations=not skip_affiliations,
+            page_size=page_size or cfg.page_size,
             on_progress=report,
         )
     typer.echo(f"Fetched {n} publication records this run.")
 
 
+@app.command("affiliations")
+def affiliations_cmd(
+    db: DbOption = None,
+    institute: Annotated[
+        int | None,
+        typer.Option(
+            "--institute", "-i", help="Only papers downloaded for this institute."
+        ),
+    ] = None,
+) -> None:
+    """Fetch per-author affiliations for stored papers that lack them.
+
+    Restartable; only needed after `download --skip-affiliations` or for
+    databases created before affiliations were supported.
+    """
+
+    def report(p: BackfillProgress) -> None:
+        typer.echo(f"  {p.done}/{p.total} publications")
+
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
+    with MtmtClient(cfg) as client, sessions() as session:
+        n = backfill_affiliations(
+            session, client, institute_id=institute, on_progress=report
+        )
+    typer.echo(f"Fetched affiliations for {n} publications.")
+
+
 @app.command("status")
-def status_cmd(db: DbOption = DEFAULT_DB) -> None:
+def status_cmd(db: DbOption = None) -> None:
     """Show download progress and table sizes."""
-    sessions = make_session_factory(db)
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
     with sessions() as session:
         for name, count in table_counts(session).items():
             typer.echo(f"{name:>24}: {count}")
+        typer.echo(f"{'missing affiliations':>24}: {count_missing(session)}")
         states = sync_summary(session)
     if states:
         typer.echo("\ninstitute  year  core  fetched/total  state")
@@ -172,21 +294,44 @@ def graph_cmd(
             "(csv writes <name>_nodes.csv and <name>_edges.csv).",
         ),
     ],
-    db: DbOption = DEFAULT_DB,
+    db: DbOption = None,
     institute: Annotated[
         int | None,
         typer.Option(
             "--institute", "-i", help="Only papers downloaded for this institute."
         ),
     ] = None,
+    affiliated_with: Annotated[
+        int | None,
+        typer.Option(
+            "--affiliated-with",
+            "-a",
+            help="Only authors affiliated (on that paper) with this unit or its "
+            "sub-units, e.g. 252 for Semmelweis staff only.",
+        ),
+    ] = None,
+    level: Annotated[
+        str,
+        typer.Option(help="author: co-authorship network; institute: units as nodes."),
+    ] = "author",
+    unit_depth: Annotated[
+        int | None,
+        typer.Option(
+            help="With --affiliated-with: roll units up to N levels below it "
+            "(1 = faculties).",
+            min=0,
+        ),
+    ] = None,
     year_from: Annotated[int | None, typer.Option("--from")] = None,
     year_to: Annotated[int | None, typer.Option("--to")] = None,
     max_authors: Annotated[
-        int,
+        int | None,
         typer.Option(
-            help="Skip papers with more authors than this (0 = no limit).", min=0
+            help="Skip papers with more authors than this (0 = no limit). "
+            "Default: MTMT_MAX_AUTHORS (50).",
+            min=0,
         ),
-    ] = 50,
+    ] = None,
     include_unregistered: Annotated[
         bool,
         typer.Option(
@@ -204,20 +349,44 @@ def graph_cmd(
             "use a .graphml, .gexf or .csv file", param_hint="--out"
         )
     fmt: GraphFormat = suffix
+    if level not in ("author", "institute"):
+        raise typer.BadParameter("author or institute", param_hint="--level")
+    graph_level: GraphLevel = level
+    if unit_depth is not None and affiliated_with is None:
+        raise typer.BadParameter(
+            "needs --affiliated-with (the root unit)", param_hint="--unit-depth"
+        )
 
+    cfg = _settings(db)
+    limit = cfg.max_authors if max_authors is None else max_authors
     opts = GraphOptions(
         institute_id=institute,
         year_from=year_from,
         year_to=year_to,
-        max_authors=max_authors or None,
+        max_authors=limit or None,
         include_unregistered=include_unregistered,
         include_editors=include_editors,
+        affiliated_with=affiliated_with,
+        level=graph_level,
+        unit_depth=unit_depth,
     )
-    sessions = make_session_factory(db)
+    sessions = make_session_factory(cfg.db)
     with sessions() as session:
-        g = build_coauthor_graph(session, opts)
+        report = build_graph(session, opts)
+    for w in report.warnings:
+        typer.echo(f"warning: {w}", err=True)
+    if report.papers_without_affiliations and (
+        affiliated_with is not None or graph_level == "institute"
+    ):
+        typer.echo(
+            f"warning: {report.papers_without_affiliations} papers in scope have no "
+            "affiliation data yet; run `mtmt-scraper affiliations`.",
+            err=True,
+        )
+    g = report.graph
     files = write_graph(g, out, fmt)
     typer.echo(
-        f"{g.number_of_nodes()} authors, {g.number_of_edges()} edges -> "
-        + ", ".join(str(f) for f in files)
+        f"{report.papers_used} papers ({report.papers_skipped_large} skipped as too "
+        f"large) -> {g.number_of_nodes()} {graph_level} nodes, "
+        f"{g.number_of_edges()} edges -> " + ", ".join(str(f) for f in files)
     )

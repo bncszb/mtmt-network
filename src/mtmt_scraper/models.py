@@ -17,7 +17,11 @@ class Base(DeclarativeBase):
 
 
 class Institute(Base):
-    """Top-level MTMT institutes (``/api/institute/roots``)."""
+    """Any MTMT organisational unit: universities, faculties, departments...
+
+    Roots come from ``institutes update``, sub-units from ``institutes crawl``,
+    and units seen in authorship affiliations are added on the fly.
+    """
 
     __tablename__ = "institutes"
 
@@ -25,10 +29,34 @@ class Institute(Base):
     name: Mapped[str] = mapped_column(String, index=True)
     name_eng: Mapped[str | None]
     label: Mapped[str]
+    """Includes the path and validity, e.g. ``Idegsebészeti Tanszék SE / AOK / K / INK IT [2002-]``."""
+    abbreviation: Mapped[str | None]
+    kind: Mapped[str | None]
+    """Unit type label, e.g. Kar, Klinika, Tanszék, Intézet."""
+    is_root: Mapped[bool | None]
     children_count: Mapped[int | None]
     valid_from_year: Mapped[int | None]
     valid_to_year: Mapped[int | None]
+    children_fetched_at: Mapped[datetime | None]
+    """When ``institutes crawl`` stored this unit's children (restart marker)."""
     updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+class InstituteLink(Base):
+    """Parent -> child containment edge of the institute hierarchy.
+
+    The hierarchy is a DAG over time (units are moved/merged), so a unit can
+    have more than one parent.
+    """
+
+    __tablename__ = "institute_links"
+
+    parent_id: Mapped[int] = mapped_column(
+        ForeignKey("institutes.mtid", ondelete="CASCADE"), primary_key=True
+    )
+    child_id: Mapped[int] = mapped_column(
+        ForeignKey("institutes.mtid", ondelete="CASCADE"), primary_key=True, index=True
+    )
 
 
 class Author(Base):
@@ -40,6 +68,7 @@ class Author(Base):
     family_name: Mapped[str | None]
     given_name: Mapped[str | None]
     label: Mapped[str]
+    orcid: Mapped[str | None]
     updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
 
 
@@ -83,6 +112,8 @@ class Publication(Base):
     raw: Mapped[dict[str, object] | None] = mapped_column(JSON)
     """Full API record (without HTML templates); only with ``--store-raw``."""
     fetched_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+    affiliations_fetched_at: Mapped[datetime | None] = mapped_column(index=True)
+    """``None`` until the authorships' affiliations have been fetched."""
 
 
 class Authorship(Base):
@@ -114,6 +145,22 @@ class Authorship(Base):
     is_last: Mapped[bool]
     is_corresponding: Mapped[bool]
     share: Mapped[float | None]
+    orcid: Mapped[str | None]
+    affiliation_text: Mapped[str | None] = mapped_column(Text)
+    """Free-text affiliation (often from WoS), also for non-Hungarian authors."""
+
+
+class AuthorshipAffiliation(Base):
+    """Structured affiliation: the MTMT unit(s) an author listed on a paper."""
+
+    __tablename__ = "authorship_affiliations"
+
+    authorship_id: Mapped[int] = mapped_column(
+        ForeignKey("authorships.mtid", ondelete="CASCADE"), primary_key=True
+    )
+    institute_id: Mapped[int] = mapped_column(
+        ForeignKey("institutes.mtid"), primary_key=True, index=True
+    )
 
 
 class PublicationInstitute(Base):
