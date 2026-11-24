@@ -142,7 +142,7 @@ class FakeClient:
             if a.mtid > after_mtid
         ]
         out.sort(key=lambda a: a.mtid)
-        return Page(out[:100], len(out))
+        return Page(out[:20], len(out))  # the real endpoint caps at 20
 
     def root_institutes(self) -> list[InstituteRecord]:
         return [_inst(1)]
@@ -368,3 +368,11 @@ def test_affiliation_scoped_graphs(session: Session) -> None:
     assert set(rep.graph.nodes) == {"i:2", "i:3"}
     assert rep.graph.edges["i:2", "i:3"]["weight"] == 1
     assert rep.graph.nodes["i:2"]["papers"] == 3
+
+
+def test_affiliations_page_past_endpoint_cap(session: Session) -> None:
+    """45 authorships in one batch, served 20 at a time: all must be stored."""
+    recs = [_pub(i, 2020, [1, 2, 3]) for i in range(1, 16)]
+    client = FakeClient(recs, units={1: [4], 2: [4], 3: [5]})
+    download(session, client, institute_id=1, year_from=2020, year_to=2020)
+    assert _count(session, AuthorshipAffiliation) == 45

@@ -11,7 +11,7 @@ from typing import Any, Protocol
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from mtmt_scraper.api import MAX_PAGE_SIZE, Page
+from mtmt_scraper.api import Page
 from mtmt_scraper.models import Institute, InstituteLink, utcnow
 from mtmt_scraper.parse import institute_full_row, institute_snippet_row
 from mtmt_scraper.schemas import InstituteRecord
@@ -159,7 +159,7 @@ def crawl_institute_tree(
                     parent_id=inst.mtid, after_mtid=after
                 )
                 items.extend(page.items)
-                if len(page.items) < MAX_PAGE_SIZE:
+                if page.last:
                     break
                 after = max(c.mtid for c in page.items)
             rows = {c.mtid: institute_full_row(c) for c in items}

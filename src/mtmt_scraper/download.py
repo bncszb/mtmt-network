@@ -181,7 +181,7 @@ def download(
                 fetched_now += len(page.items)
             # ``page.total`` counts what is still *after* the cursor.
             state.total = state.fetched + max(page.total - len(page.items), 0)
-            state.done = len(page.items) < min(page_size, MAX_PAGE_SIZE)
+            state.done = page.last
             state.updated_at = utcnow()
             session.commit()
             if on_progress:

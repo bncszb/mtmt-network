@@ -41,6 +41,15 @@ class Page[T]:
     raw: list[JSON] = field(default_factory=list)
     """The unparsed records, when the caller may want to store them."""
 
+    @property
+    def last(self) -> bool:
+        """No more results after this page.
+
+        Decided from ``total``, never from the page size: endpoints silently
+        return fewer items than requested (``/authorship`` at most 20).
+        """
+        return not self.items or len(self.items) >= self.total
+
 
 def _keyset(after_mtid: int, size: int = MAX_PAGE_SIZE) -> list[Param]:
     """Keyset pagination (``sort=mtid,asc`` + ``mtid > after``) instead of page

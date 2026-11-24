@@ -44,7 +44,7 @@ def fetch_authorships(
             publication_ids=publication_ids, after_mtid=after
         )
         out.extend(page.items)
-        if len(page.items) < MAX_PAGE_SIZE:
+        if page.last:
             return out
         after = max(a.mtid for a in page.items)
 

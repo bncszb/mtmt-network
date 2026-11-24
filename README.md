@@ -1,71 +1,117 @@
 # mtmt-scraper
 
 Download publications from the [MTMT](https://m2.mtmt.hu) public API into SQLite
-(SQLAlchemy) and build co-authorship networks from them.
+(SQLAlchemy) and build co-authorship networks from them, at the author or the department level.
 
 ```sh
 uv sync
 uv run mtmt-scraper --help
 ```
 
-The database defaults to `data/mtmt.sqlite`. Override it with `--db PATH` or `MTMT_DB=PATH`.
+## Configuration
+
+Settings are read with pydantic-settings from `MTMT_*` environment variables or a `.env`
+file. You can also put them on the command line (`--db`, `--page-size`, `--max-authors`).
+
+| variable | default | |
+|---|---|---|
+| `MTMT_DB` | `data/mtmt.sqlite` | SQLite file |
+| `MTMT_API_BASE_URL` | `https://m2.mtmt.hu/api` | |
+| `MTMT_TIMEOUT` | `60` | HTTP timeout (s) |
+| `MTMT_MAX_RETRIES` | `5` | retries with exponential backoff (429/5xx/network) |
+| `MTMT_REQUEST_DELAY` | `0.2` | pause after each request (s) |
+| `MTMT_PAGE_SIZE` | `100` | publications per request (max 100) |
+| `MTMT_MAX_AUTHORS` | `50` | default for `graph --max-authors` |
 
 ## Commands
 
 ```sh
-# 1. Refresh the institute list (top-level institutes, ~540)
+# 1. Top-level institutes (~540), then the full unit tree of the one you need
 uv run mtmt-scraper institutes update
+uv run mtmt-scraper institutes crawl 252           # ~600 SE units, restartable
+uv run mtmt-scraper institutes tree 252 --depth 1 --active
 
-# 2. Find an institute id (case/accent-insensitive; all words must match)
+# 2. Find ids (case/accent-insensitive; all words must match; departments too)
 uv run mtmt-scraper institutes find semmelweis
 uv run mtmt-scraper institutes find "semmelweis egyetem" --id   # -> 252
+uv run mtmt-scraper institutes find idegsebeszet
 
 # 3. Download / upsert publications for an institute between two years (inclusive)
 uv run mtmt-scraper download -i 252 --from 2015 --to 2024
-#    --all        include non-core publications (default: core only)
-#    --refresh    re-fetch finished years from scratch (picks up upstream edits)
-#    --store-raw  also keep the full JSON record (~25 KB each)
+#    --all                include non-core publications (default: core only)
+#    --refresh            re-fetch finished years from scratch (picks up upstream edits)
+#    --skip-affiliations  faster; fetch them later with `affiliations`
+#    --store-raw          also keep the full JSON record (~25 KB each)
 
-# 4. Progress and table sizes
+# 4. Backfill per-author affiliations for stored papers that lack them
+uv run mtmt-scraper affiliations [-i 252]
+
+# 5. Progress and table sizes
 uv run mtmt-scraper status
 
-# 5. Co-authorship graph (format from extension: .graphml / .gexf / .csv)
+# 6. Networks (format from extension: .graphml / .gexf / .csv)
 uv run mtmt-scraper graph -i 252 --from 2020 --to 2024 -o out/se.graphml
-#    --max-authors N            skip papers with more than N authors (default 50, 0 = off)
-#    --include-unregistered     also add authors without MTMT id (by name; noisy)
-#    --include-editors          count editors / other contributors too
+#    -a/--affiliated-with ID   only authors affiliated with ID or its sub-units on that paper
+#    --level institute         departments as nodes instead of authors
+#    --unit-depth N            with -a: roll units up N levels below it (1 = faculties)
+#    --max-authors N           skip papers with more than N authors (0 = off)
+#    --include-unregistered    also add authors without MTMT id (by name; noisy)
+#    --include-editors         count editors / other contributors too
+
+# Semmelweis-internal co-authorship network, nodes tagged with their main department:
+uv run mtmt-scraper graph -i 252 -a 252 --from 2020 --to 2024 -o out/se_internal.graphml
+# Faculty-level collaboration network:
+uv run mtmt-scraper graph -i 252 -a 252 --level institute --unit-depth 1 -o out/faculties.csv
 ```
 
 ## How downloading works
 
-* The API refuses page sizes above 100 and stops any query at **5000 results**.
-  (Semmelweis had 5512 core publications in 2024 alone.)
-  So the downloader goes one year at a time and pages by keyset
-  (`sort=mtid,asc` + `mtid > last_seen`), never by page number. That gets around the cap.
-* **Restartable**: the cursor (`sync_state.last_mtid`) is committed in the same
-  transaction as each page's upsert. If a run is killed, the next run picks up from the last
-  saved page. Re-running a finished year costs one request, which fetches any
-  publications added since.
-* Everything is an upsert keyed by MTMT `mtid`. A publication's authorships are
-  replaced wholesale on each fetch.
+* **API caps.** `/publication` returns at most 100 per page and stops any query at
+  5000 results (Semmelweis had 5512 core papers in 2024 alone). `/authorship` returns
+  at most **20** per query, whatever page size you ask for. To get around both,
+  every loop pages by keyset (`sort=mtid,asc` + `mtid > last_seen`). It stops when the
+  API's own remaining count (`totalUncutElements`) is used up, not when a page comes back short.
+* **Affiliations.** The publication listing has no structured affiliations. After each page
+  is stored, the downloader fetches the authorships of those 100 papers from `/authorship`.
+  That gives the MTMT unit(s) each author listed, plus ORCID and the free-text affiliation.
+  These requests make up most of the download time.
+* **Restartable.**
+  - `download`: the cursor (`sync_state.last_mtid`) is committed in the same transaction as
+    each page's publications and affiliations. A killed run resumes from the last
+    saved page. Re-running a finished year costs one request and picks up new papers.
+  - `affiliations`: works per batch, using `publications.affiliations_fetched_at` as the marker.
+  - `institutes crawl`: works per unit, using `institutes.children_fetched_at` as the marker.
+* Everything is an upsert keyed by MTMT `mtid`. A publication's authorships (and so their
+  affiliations) are replaced wholesale whenever the publication is fetched again.
+* API responses are validated with pydantic models (`schemas.py`).
+* The schema is created with `create_all`. There are no migrations, so after a schema change
+  start with a new DB file.
 
 ## Schema
 
 | table | content |
 |---|---|
-| `institutes` | top-level MTMT institutes |
+| `institutes` | MTMT units: universities, faculties, departments (name, English name, abbreviation, kind, validity years) |
+| `institute_links` | parent → child containment. A unit can have several parents over time |
 | `publications` | title, year, type/subtype, journal + ISSN, DOI/PubMed/Scopus/WoS ids, keywords, abstract, best SJR quartile, citation counts, OA type |
-| `authors` | registered MTMT authors (`mtid`, name, label with discipline) |
-| `authorships` | author slots per paper: position, first/last/corresponding, role, `author_id` (NULL if unregistered), label with affiliations |
+| `authors` | registered MTMT authors (`mtid`, name, label with discipline, ORCID) |
+| `authorships` | author slots per paper: position, first/last/corresponding, role, `author_id` (NULL if unregistered), ORCID, free-text affiliation |
+| `authorship_affiliations` | authorship → MTMT unit(s) listed on that paper |
 | `publication_institutes` | which institute download(s) a paper came from |
 | `sync_state` | download cursor per (institute, year, core filter) |
 
 ## Graph
 
-Nodes are `a:<author mtid>` with the attributes `label`, `mtid`, and `papers`. Edges are undirected and carry:
+**Author level.** Nodes are `a:<author mtid>` with `label`, `mtid` and `papers`. They also carry
+`unit` / `unit_label`: the author's most frequent affiliation in scope, rolled up by
+`--unit-depth`. Use it for colouring, or for assortativity against communities.
+**Institute level.** Nodes are `i:<unit mtid>` with `label`, `name_eng` and `papers`.
 
-* `weight`: the number of papers the two authors share
-* `newman_weight`: Σ 1/(n−1) over shared papers with n authors (Newman 2001)
+Edges are undirected and carry:
+
+* `weight`: the number of papers shared
+* `newman_weight`: Σ 1/(n−1) over shared papers, where n is the paper's *full* author count
+  (Newman 2001). Filtering out external authors therefore doesn't inflate it.
 * `first_year` / `last_year`: the span of the collaboration
 
 ## Development
