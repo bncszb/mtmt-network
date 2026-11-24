@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     """Pause after each request, to be polite to the API."""
     page_size: int = Field(100, ge=1, le=100)
     """Records per request; the API refuses more than 100."""
+    concurrency: int = Field(4, ge=1, le=8)
+    """Parallel requests when fetching authorship affiliations. Kept small on
+    purpose: it is a public service and each request takes the server ~2-3 s."""
+    unregistered_affiliations: bool = False
+    """Also fetch details of unregistered authors' authorships (~3x more
+    requests). They never have structured affiliations, only ORCID and
+    free-text affiliation."""
     max_authors: int = Field(50, ge=0)
     """Default for ``graph --max-authors`` (0 = no limit)."""
 

@@ -27,6 +27,8 @@ logger = logging.getLogger(__name__)
 
 MAX_PAGE_SIZE = 100
 """The API silently refuses page sizes above 100."""
+AUTHORSHIP_BATCH = 20
+"""``/authorship`` returns at most 20 records per query, whatever the size."""
 
 type Param = tuple[str, str | int | float | None]
 
@@ -65,7 +67,11 @@ def _keyset(after_mtid: int, size: int = MAX_PAGE_SIZE) -> list[Param]:
 
 
 class MtmtClient:
-    """Small synchronous client with retry/backoff and polite throttling."""
+    """Small synchronous client with retry/backoff and polite throttling.
+
+    Thread-safe (one shared ``httpx.Client``), so independent requests can be
+    issued from a thread pool.
+    """
 
     def __init__(self, settings: Settings) -> None:
         self._client = httpx.Client(
@@ -167,15 +173,19 @@ class MtmtClient:
         resp = PublicationList.model_validate(data)
         return Page(resp.content, resp.paging.total, raw=data.get("content", []))
 
-    def authorships_page(
-        self, *, publication_ids: Sequence[int], after_mtid: int
-    ) -> Page[AuthorshipRecord]:
-        """Authorships of the given publications, with ``organizations``
-        (structured MTMT affiliations), ``affiliation`` text and ORCID, which
-        the publication listing does not include."""
-        ids = ",".join(str(i) for i in publication_ids)
+    def authorships_by_id(self, mtids: Sequence[int]) -> list[AuthorshipRecord]:
+        """Full authorship records: ``organizations`` (structured MTMT
+        affiliations), ``affiliation`` text and ORCID, which the publication
+        listing does not include. At most ``AUTHORSHIP_BATCH`` ids per call."""
+        if len(mtids) > AUTHORSHIP_BATCH:
+            raise ValueError(f"at most {AUTHORSHIP_BATCH} ids per request")
+        ids = ",".join(str(i) for i in mtids)
         data = self.get(
-            "/authorship", [("cond", f"publication;in;{ids}"), *_keyset(after_mtid)]
+            "/authorship",
+            [
+                ("cond", f"mtid;in;{ids}"),
+                ("size", AUTHORSHIP_BATCH),
+                ("labelLang", "hun"),
+            ],
         )
-        resp = AuthorshipList.model_validate(data)
-        return Page(resp.content, resp.paging.total)
+        return AuthorshipList.model_validate(data).content

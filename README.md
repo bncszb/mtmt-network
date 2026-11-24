@@ -21,6 +21,8 @@ file. You can also put them on the command line (`--db`, `--page-size`, `--max-a
 | `MTMT_MAX_RETRIES` | `5` | retries with exponential backoff (429/5xx/network) |
 | `MTMT_REQUEST_DELAY` | `0.2` | pause after each request (s) |
 | `MTMT_PAGE_SIZE` | `100` | publications per request (max 100) |
+| `MTMT_CONCURRENCY` | `4` | parallel affiliation requests (1–8), or `-j N` |
+| `MTMT_UNREGISTERED_AFFILIATIONS` | `false` | also fetch ORCID / free-text affiliation of authors without MTMT id (~3× more requests) |
 | `MTMT_MAX_AUTHORS` | `50` | default for `graph --max-authors` |
 
 ## Commands
@@ -67,14 +69,20 @@ uv run mtmt-scraper graph -i 252 -a 252 --level institute --unit-depth 1 -o out/
 ## How downloading works
 
 * **API caps.** `/publication` returns at most 100 per page and stops any query at
-  5000 results (Semmelweis had 5512 core papers in 2024 alone). `/authorship` returns
-  at most **20** per query, whatever page size you ask for. To get around both,
-  every loop pages by keyset (`sort=mtid,asc` + `mtid > last_seen`). It stops when the
-  API's own remaining count (`totalUncutElements`) is used up, not when a page comes back short.
-* **Affiliations.** The publication listing has no structured affiliations. After each page
-  is stored, the downloader fetches the authorships of those 100 papers from `/authorship`.
-  That gives the MTMT unit(s) each author listed, plus ORCID and the free-text affiliation.
-  These requests make up most of the download time.
+  5000 results (Semmelweis had 5512 core papers in 2024 alone). Listings are therefore
+  paged by keyset (`sort=mtid,asc` + `mtid > last_seen`). Paging stops when the API's own
+  remaining count (`totalUncutElements`) is used up, not when a page comes back short.
+* **Affiliations.** The publication listing has no structured affiliations; those come
+  from `/authorship`. That endpoint returns at most **20** records per query, and each query
+  takes the server ~2–3 s, so it accounts for most of the download time. Three things keep
+  that time down:
+  - The listing already contains every authorship id, so details are requested by id
+    (`mtid;in;…`, 20 per request). The requests are independent, so `MTMT_CONCURRENCY`
+    of them (default 4) run in parallel. That is a light, steady load on a public service.
+  - Only registered authors ever have structured affiliations, so by default only their
+    authorships are fetched: about ⅓ of all authorships.
+  - Each request gives the MTMT unit(s) the author listed on that paper, plus their ORCID
+    and free-text affiliation.
 * **Restartable.**
   - `download`: the cursor (`sync_state.last_mtid`) is committed in the same transaction as
     each page's publications and affiliations. A killed run resumes from the last

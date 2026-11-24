@@ -1,20 +1,29 @@
 """Per-authorship affiliations (department level), ORCID and affiliation text.
 
 The publication listing only has authorship snippets, without affiliations.
-They come from ``/api/authorship`` queried in bulk for up to 100
-publications at a time.
+The details come from ``/api/authorship``, which returns at most 20 records
+per query. We already know every authorship id from the listing, so we ask
+for them by id, 20 per request. The requests don't depend on each other, so
+a small thread pool runs them concurrently. Database work stays on the
+calling thread.
+
+Only registered authors (with an MTMT author id) ever carry structured
+affiliations. By default only their authorships are fetched, about a third of
+all authorships. Unregistered ones would add only ORCID / free-text
+affiliation.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, Protocol
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from mtmt_scraper.api import MAX_PAGE_SIZE, Page
+from mtmt_scraper.api import AUTHORSHIP_BATCH
 from mtmt_scraper.institutes import upsert_institute_snippets
 from mtmt_scraper.models import (
     Author,
@@ -29,24 +38,48 @@ from mtmt_scraper.upsert import Row, chunks, upsert
 
 
 class AuthorshipSource(Protocol):
-    def authorships_page(
-        self, *, publication_ids: Sequence[int], after_mtid: int
-    ) -> Page[AuthorshipRecord]: ...
+    def authorships_by_id(self, mtids: Sequence[int]) -> list[AuthorshipRecord]: ...
+
+
+def authorships_to_fetch(
+    session: Session, publication_ids: Sequence[int], *, include_unregistered: bool
+) -> list[int]:
+    """Stored authorship ids of these publications that are worth fetching."""
+    out: list[int] = []
+    for ids in chunks(list(publication_ids)):
+        stmt = select(Authorship.mtid).where(Authorship.publication_id.in_(ids))
+        if not include_unregistered:
+            stmt = stmt.where(Authorship.author_id.is_not(None))
+        out.extend(session.scalars(stmt))
+    return sorted(out)
 
 
 def fetch_authorships(
-    client: AuthorshipSource, publication_ids: Sequence[int]
+    client: AuthorshipSource, authorship_ids: Sequence[int], *, workers: int = 1
 ) -> list[AuthorshipRecord]:
-    out: list[AuthorshipRecord] = []
-    after = 0
-    while True:
-        page = client.authorships_page(
-            publication_ids=publication_ids, after_mtid=after
-        )
-        out.extend(page.items)
-        if page.last:
-            return out
-        after = max(a.mtid for a in page.items)
+    """Fetch authorship details, ``AUTHORSHIP_BATCH`` ids per request, with up
+    to ``workers`` requests in flight."""
+    groups = list(chunks(list(authorship_ids), AUTHORSHIP_BATCH))
+    if workers <= 1 or len(groups) <= 1:
+        return [a for g in groups for a in client.authorships_by_id(g)]
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return [a for page in pool.map(client.authorships_by_id, groups) for a in page]
+
+
+def fetch_and_store_affiliations(
+    session: Session,
+    client: AuthorshipSource,
+    publication_ids: Sequence[int],
+    *,
+    workers: int = 1,
+    include_unregistered: bool = False,
+) -> int:
+    """Fetch + store affiliations of stored publications (does not commit)."""
+    targets = authorships_to_fetch(
+        session, publication_ids, include_unregistered=include_unregistered
+    )
+    records = fetch_authorships(client, targets, workers=workers)
+    return store_affiliations(session, publication_ids, records)
 
 
 def store_affiliations(
@@ -148,7 +181,9 @@ def backfill_affiliations(
     client: AuthorshipSource,
     *,
     institute_id: int | None = None,
-    batch: int = MAX_PAGE_SIZE,
+    batch: int = 500,
+    workers: int = 1,
+    include_unregistered: bool = False,
     on_progress: Callable[[BackfillProgress], Any] | None = None,
 ) -> int:
     """Fetch affiliations for every stored publication that lacks them.
@@ -166,7 +201,13 @@ def backfill_affiliations(
         )
         if not ids:
             return done
-        store_affiliations(session, ids, fetch_authorships(client, ids))
+        fetch_and_store_affiliations(
+            session,
+            client,
+            ids,
+            workers=workers,
+            include_unregistered=include_unregistered,
+        )
         session.commit()
         done += len(ids)
         if on_progress:

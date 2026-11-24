@@ -18,8 +18,7 @@ from sqlalchemy.orm import Session
 
 from mtmt_scraper.affiliations import (
     AuthorshipSource,
-    fetch_authorships,
-    store_affiliations,
+    fetch_and_store_affiliations,
 )
 from mtmt_scraper.api import MAX_PAGE_SIZE, Page
 from mtmt_scraper.models import (
@@ -138,14 +137,16 @@ def download(
     refresh: bool = False,
     store_raw: bool = False,
     with_affiliations: bool = True,
+    workers: int = 1,
+    include_unregistered: bool = False,
     page_size: int = MAX_PAGE_SIZE,
     on_progress: Callable[[Progress], Any] | None = None,
 ) -> int:
     """Download all publications of an institute between two years (inclusive).
 
     With ``with_affiliations`` each page's authorship affiliations are
-    fetched and stored in the same transaction (roughly one extra request per
-    ~10 publications).
+    fetched (``workers`` requests in parallel) and stored in the same
+    transaction as the page.
 
     Returns the number of records fetched in this run.
     """
@@ -174,7 +175,13 @@ def download(
             )
             if with_affiliations and page.items:
                 ids = [r.mtid for r in page.items]
-                store_affiliations(session, ids, fetch_authorships(client, ids))
+                fetch_and_store_affiliations(
+                    session,
+                    client,
+                    ids,
+                    workers=workers,
+                    include_unregistered=include_unregistered,
+                )
             if page.items:
                 state.last_mtid = max(r.mtid for r in page.items)
                 state.fetched += len(page.items)

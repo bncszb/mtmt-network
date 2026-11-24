@@ -49,6 +49,18 @@ DbOption = Annotated[
 ]
 
 
+ConcurrencyOption = Annotated[
+    int | None,
+    typer.Option(
+        "--concurrency",
+        "-j",
+        min=1,
+        max=8,
+        help="Parallel affiliation requests (MTMT_CONCURRENCY, default 4).",
+    ),
+]
+
+
 def _settings(db: Path | None) -> Settings:
     settings = get_settings()
     return settings.model_copy(update={"db": db}) if db else settings
@@ -198,6 +210,7 @@ def download_cmd(
             "backfill later with `affiliations`).",
         ),
     ] = False,
+    concurrency: ConcurrencyOption = None,
     page_size: Annotated[
         int | None,
         typer.Option(
@@ -229,6 +242,8 @@ def download_cmd(
             refresh=refresh,
             store_raw=store_raw,
             with_affiliations=not skip_affiliations,
+            workers=concurrency or cfg.concurrency,
+            include_unregistered=cfg.unregistered_affiliations,
             page_size=page_size or cfg.page_size,
             on_progress=report,
         )
@@ -244,11 +259,11 @@ def affiliations_cmd(
             "--institute", "-i", help="Only papers downloaded for this institute."
         ),
     ] = None,
+    concurrency: ConcurrencyOption = None,
 ) -> None:
     """Fetch per-author affiliations for stored papers that lack them.
 
-    Restartable; only needed after `download --skip-affiliations` or for
-    databases created before affiliations were supported.
+    Restartable; only needed after `download --skip-affiliations`.
     """
 
     def report(p: BackfillProgress) -> None:
@@ -258,7 +273,12 @@ def affiliations_cmd(
     sessions = make_session_factory(cfg.db)
     with MtmtClient(cfg) as client, sessions() as session:
         n = backfill_affiliations(
-            session, client, institute_id=institute, on_progress=report
+            session,
+            client,
+            institute_id=institute,
+            workers=concurrency or cfg.concurrency,
+            include_unregistered=cfg.unregistered_affiliations,
+            on_progress=report,
         )
     typer.echo(f"Fetched affiliations for {n} publications.")
 

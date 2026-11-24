@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -103,6 +104,8 @@ class FakeClient:
         """author mtid -> affiliation unit ids"""
         self.pub_calls = 0
         self.child_calls = 0
+        self.authorship_requests: list[list[int]] = []
+        self._lock = threading.Lock()
         self.fail_after = fail_after
 
     def publications_page(
@@ -122,10 +125,12 @@ class FakeClient:
         ]
         return Page(rest[:size], len(rest))
 
-    def authorships_page(
-        self, *, publication_ids: Sequence[int], after_mtid: int
-    ) -> Page[AuthorshipRecord]:
-        out = [
+    def authorships_by_id(self, mtids: Sequence[int]) -> list[AuthorshipRecord]:
+        assert len(mtids) <= 20, "the real endpoint caps at 20"
+        with self._lock:
+            self.authorship_requests.append(list(mtids))
+        wanted = set(mtids)
+        return [
             a.model_copy(
                 update={
                     "orcid": f"0000-{a.author.mtid}" if a.author else None,
@@ -137,12 +142,9 @@ class FakeClient:
                 }
             )
             for r in self.records
-            if r.mtid in publication_ids
             for a in r.authorships
-            if a.mtid > after_mtid
+            if a.mtid in wanted
         ]
-        out.sort(key=lambda a: a.mtid)
-        return Page(out[:20], len(out))  # the real endpoint caps at 20
 
     def root_institutes(self) -> list[InstituteRecord]:
         return [_inst(1)]
@@ -370,9 +372,36 @@ def test_affiliation_scoped_graphs(session: Session) -> None:
     assert rep.graph.nodes["i:2"]["papers"] == 3
 
 
-def test_affiliations_page_past_endpoint_cap(session: Session) -> None:
-    """45 authorships in one batch, served 20 at a time: all must be stored."""
-    recs = [_pub(i, 2020, [1, 2, 3]) for i in range(1, 16)]
-    client = FakeClient(recs, units={1: [4], 2: [4], 3: [5]})
-    download(session, client, institute_id=1, year_from=2020, year_to=2020)
+def test_parallel_affiliation_fetch(session: Session) -> None:
+    """45 registered authorships in one page: fetched by id, at most 20 per
+    request, in parallel, and the same result as sequential fetching."""
+    recs = [_pub(i, 2020, [1, 2, 3, None]) for i in range(1, 16)]
+    units = {1: [4], 2: [4], 3: [5]}
+    client = FakeClient(recs, units=units)
+    download(session, client, institute_id=1, year_from=2020, year_to=2020, workers=4)
     assert _count(session, AuthorshipAffiliation) == 45
+    assert len(client.authorship_requests) == 3  # 20 + 20 + 5
+    # Unregistered authorships (author None) are skipped by default.
+    requested = {m for req in client.authorship_requests for m in req}
+    assert len(requested) == 45
+    unregistered = session.scalars(
+        select(Authorship.mtid).where(Authorship.author_id.is_(None))
+    ).all()
+    assert requested.isdisjoint(unregistered)
+
+
+def test_unregistered_affiliations_opt_in(session: Session) -> None:
+    recs = [_pub(i, 2020, [1, None]) for i in range(1, 4)]
+    client = FakeClient(recs)
+    download(
+        session,
+        client,
+        institute_id=1,
+        year_from=2020,
+        year_to=2020,
+        include_unregistered=True,
+    )
+    texts = session.scalars(
+        select(Authorship.affiliation_text).where(Authorship.author_id.is_(None))
+    ).all()
+    assert texts == ["Somewhere, Hungary"] * 3
