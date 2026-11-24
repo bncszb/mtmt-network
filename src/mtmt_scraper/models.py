@@ -1,0 +1,142 @@
+"""SQLAlchemy ORM schema."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+from sqlalchemy import JSON, ForeignKey, Index, String, Text
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+def utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Institute(Base):
+    """Top-level MTMT institutes (``/api/institute/roots``)."""
+
+    __tablename__ = "institutes"
+
+    mtid: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    name: Mapped[str] = mapped_column(String, index=True)
+    name_eng: Mapped[str | None]
+    label: Mapped[str]
+    children_count: Mapped[int | None]
+    valid_from_year: Mapped[int | None]
+    valid_to_year: Mapped[int | None]
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+class Author(Base):
+    """A registered MTMT author (only authorships with an ``author`` link)."""
+
+    __tablename__ = "authors"
+
+    mtid: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    family_name: Mapped[str | None]
+    given_name: Mapped[str | None]
+    label: Mapped[str]
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+class Publication(Base):
+    __tablename__ = "publications"
+
+    mtid: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    title: Mapped[str | None] = mapped_column(Text)
+    published_year: Mapped[int | None] = mapped_column(index=True)
+    otype: Mapped[str | None]
+    """e.g. ``JournalArticle``, ``BookChapter``."""
+    type_label: Mapped[str | None]
+    subtype: Mapped[str | None]
+    """English subtype name, e.g. ``Article``, ``Review``."""
+    category: Mapped[str | None]
+    core: Mapped[bool | None]
+    status: Mapped[str | None]
+    first_author: Mapped[str | None]
+    author_count: Mapped[int | None]
+    journal_id: Mapped[int | None]
+    journal: Mapped[str | None]
+    issn: Mapped[str | None]
+    eissn: Mapped[str | None]
+    volume: Mapped[str | None]
+    doi: Mapped[str | None] = mapped_column(index=True)
+    pubmed_id: Mapped[str | None]
+    scopus_id: Mapped[str | None]
+    wos_id: Mapped[str | None]
+    languages: Mapped[list[str]] = mapped_column(JSON, default=list)
+    keywords: Mapped[list[str]] = mapped_column(JSON, default=list)
+    abstract: Mapped[str | None] = mapped_column(Text)
+    best_quartile: Mapped[str | None]
+    """``ratingsForSort``: best SJR quartile, e.g. ``Q1`` or ``D1``."""
+    oa_type: Mapped[str | None]
+    citation_count: Mapped[int | None]
+    independent_citation_count: Mapped[int | None]
+    citation_label: Mapped[str | None] = mapped_column(Text)
+    """Human-readable citation string from the API."""
+    created: Mapped[str | None]
+    last_modified: Mapped[str | None]
+    raw: Mapped[dict[str, object] | None] = mapped_column(JSON)
+    """Full API record (without HTML templates); only with ``--store-raw``."""
+    fetched_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+class Authorship(Base):
+    """One author slot on a publication (registered or not)."""
+
+    __tablename__ = "authorships"
+    __table_args__ = (Index("ix_authorships_pub_pos", "publication_id", "position"),)
+
+    mtid: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    publication_id: Mapped[int] = mapped_column(
+        ForeignKey("publications.mtid", ondelete="CASCADE")
+    )
+    author_id: Mapped[int | None] = mapped_column(
+        ForeignKey("authors.mtid"), index=True
+    )
+    """Registered MTMT author id; ``None`` for unidentified names."""
+    position: Mapped[int | None]
+    family_name: Mapped[str | None]
+    given_name: Mapped[str | None]
+    label: Mapped[str | None] = mapped_column(Text)
+    """Includes the affiliations as text, e.g. ``... Idegsebészeti Tanszék (SE / ...)``."""
+    kind: Mapped[str]
+    """``person`` or ``org`` (collaboration/organisation as author)."""
+    role: Mapped[str | None]
+    """Authorship type label: Szerző, Szerkesztő, Kollaborációs közreműködő..."""
+    is_author: Mapped[bool]
+    """``authorTyped`` (as opposed to editor/other contributor)."""
+    is_first: Mapped[bool]
+    is_last: Mapped[bool]
+    is_corresponding: Mapped[bool]
+    share: Mapped[float | None]
+
+
+class PublicationInstitute(Base):
+    """Which institute query a publication was downloaded for."""
+
+    __tablename__ = "publication_institutes"
+
+    publication_id: Mapped[int] = mapped_column(
+        ForeignKey("publications.mtid", ondelete="CASCADE"), primary_key=True
+    )
+    institute_id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+
+class SyncState(Base):
+    """Download progress per (institute, year, core filter): makes it restartable."""
+
+    __tablename__ = "sync_state"
+
+    institute_id: Mapped[int] = mapped_column(primary_key=True)
+    year: Mapped[int] = mapped_column(primary_key=True)
+    core_only: Mapped[bool] = mapped_column(primary_key=True)
+    last_mtid: Mapped[int] = mapped_column(default=0)
+    fetched: Mapped[int] = mapped_column(default=0)
+    total: Mapped[int | None]
+    done: Mapped[bool] = mapped_column(default=False)
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
