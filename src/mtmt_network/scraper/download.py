@@ -13,21 +13,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from mtmt_network.data.models import (
-    Author,
-    Authorship,
-    AuthorshipAffiliation,
-    Institute,
-    InstituteLink,
-    Publication,
-    PublicationInstitute,
-    SyncState,
-    utcnow,
-)
-from mtmt_network.data.upsert import JSON, Row, chunks, upsert
+from mtmt_network.data.models import utcnow
+from mtmt_network.data.publications import replace_publications, sync_state
+from mtmt_network.data.upsert import JSON
 from mtmt_network.scraper.affiliations import (
     AuthorshipSource,
     fetch_and_store_affiliations,
@@ -77,53 +67,16 @@ def store_publications(
         parse_publication(r, raw[i] if store_raw else None)
         for i, r in enumerate(records)
     ]
-    if not parsed:
-        return
-    pub_ids = [r.mtid for r in records]
-
     # Deduplicate authors within the batch (same person on many papers).
-    authors: dict[int, Row] = {}
-    for p in parsed:
-        for a in p.authors:
-            authors[a["mtid"]] = a
-
-    upsert(
+    authors = {a["mtid"]: a for p in parsed for a in p.authors}
+    replace_publications(
         session,
-        Publication,
-        # Authorships are replaced below, which drops their affiliations.
-        [{**p.publication, "affiliations_fetched_at": None} for p in parsed],
-        ["mtid"],
-        skip_update=() if store_raw else ("raw",),
+        [p.publication for p in parsed],
+        list(authors.values()),
+        [a for p in parsed for a in p.authorships],
+        institute_id=institute_id,
+        keep_raw=not store_raw,
     )
-    upsert(session, Author, list(authors.values()), ["mtid"])
-    # Author lists can change upstream: replace them wholesale.
-    for ids in chunks(pub_ids):
-        session.execute(delete(Authorship).where(Authorship.publication_id.in_(ids)))
-    upsert(session, Authorship, [a for p in parsed for a in p.authorships], ["mtid"])
-    upsert(
-        session,
-        PublicationInstitute,
-        [{"publication_id": pid, "institute_id": institute_id} for pid in pub_ids],
-        ["publication_id", "institute_id"],
-    )
-
-
-def _state(
-    session: Session, institute_id: int, year: int, core_only: bool
-) -> SyncState:
-    state = session.get(SyncState, (institute_id, year, core_only))
-    if state is None:
-        state = SyncState(
-            institute_id=institute_id,
-            year=year,
-            core_only=core_only,
-            last_mtid=0,
-            fetched=0,
-            done=False,
-        )
-        session.add(state)
-        session.flush()
-    return state
 
 
 def download(
@@ -154,7 +107,7 @@ def download(
         year_from, year_to = year_to, year_from
     fetched_now = 0
     for year in range(year_from, year_to + 1):
-        state = _state(session, institute_id, year, core_only)
+        state = sync_state(session, institute_id, year, core_only)
         if refresh:
             state.last_mtid, state.fetched, state.done = 0, 0, False
         session.commit()
@@ -198,27 +151,3 @@ def download(
             if state.done:
                 break
     return fetched_now
-
-
-def sync_summary(session: Session) -> list[SyncState]:
-    return list(
-        session.scalars(
-            select(SyncState).order_by(SyncState.institute_id, SyncState.year)
-        )
-    )
-
-
-def table_counts(session: Session) -> dict[str, int]:
-    return {
-        model.__tablename__: session.scalar(select(func.count()).select_from(model))
-        or 0
-        for model in (
-            Institute,
-            InstituteLink,
-            Publication,
-            Author,
-            Authorship,
-            AuthorshipAffiliation,
-            PublicationInstitute,
-        )
-    }

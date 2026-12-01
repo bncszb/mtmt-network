@@ -20,38 +20,23 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from mtmt_network.data.models import (
-    Author,
-    Authorship,
-    AuthorshipAffiliation,
-    Publication,
-    PublicationInstitute,
-    utcnow,
+from mtmt_network.data.affiliations import (
+    count_missing,
+    missing_batch,
+    replace_affiliations,
 )
-from mtmt_network.data.upsert import Row, chunks, upsert
+from mtmt_network.data.institutes import upsert_institutes
+from mtmt_network.data.publications import authorship_ids
+from mtmt_network.data.upsert import Row, chunks
 from mtmt_network.scraper.api import AUTHORSHIP_BATCH
-from mtmt_network.scraper.institutes import upsert_institute_snippets
-from mtmt_network.scraper.schemas import AuthorshipRecord, InstituteRecord
+from mtmt_network.scraper.parse import institute_snippet_row
+from mtmt_network.scraper.schemas import AuthorshipRecord
 
 
 class AuthorshipSource(Protocol):
     def authorships_by_id(self, mtids: Sequence[int]) -> list[AuthorshipRecord]: ...
-
-
-def authorships_to_fetch(
-    session: Session, publication_ids: Sequence[int], *, include_unregistered: bool
-) -> list[int]:
-    """Stored authorship ids of these publications that are worth fetching."""
-    out: list[int] = []
-    for ids in chunks(list(publication_ids)):
-        stmt = select(Authorship.mtid).where(Authorship.publication_id.in_(ids))
-        if not include_unregistered:
-            stmt = stmt.where(Authorship.author_id.is_not(None))
-        out.extend(session.scalars(stmt))
-    return sorted(out)
 
 
 def fetch_authorships(
@@ -75,8 +60,8 @@ def fetch_and_store_affiliations(
     include_unregistered: bool = False,
 ) -> int:
     """Fetch + store affiliations of stored publications (does not commit)."""
-    targets = authorships_to_fetch(
-        session, publication_ids, include_unregistered=include_unregistered
+    targets = authorship_ids(
+        session, publication_ids, registered_only=not include_unregistered
     )
     records = fetch_authorships(client, targets, workers=workers)
     return store_affiliations(session, publication_ids, records)
@@ -92,22 +77,15 @@ def store_affiliations(
     of affiliation rows written."""
     if not publication_ids:
         return 0
-    known: set[int] = set()
-    for ids in chunks(list(publication_ids)):
-        known.update(
-            session.scalars(
-                select(Authorship.mtid).where(Authorship.publication_id.in_(ids))
-            )
-        )
-
-    institutes: list[InstituteRecord] = []
+    known = set(authorship_ids(session, publication_ids))
+    institutes: list[Row] = []
     links: list[Row] = []
     authorship_updates: list[Row] = []
     author_orcids: dict[int, str] = {}
     for a in records:
         if a.mtid not in known:
             continue  # changed upstream since the publication page was fetched
-        institutes.extend(a.organizations)
+        institutes.extend(institute_snippet_row(o) for o in a.organizations)
         links.extend(
             {"authorship_id": a.mtid, "institute_id": o.mtid} for o in a.organizations
         )
@@ -120,54 +98,11 @@ def store_affiliations(
         )
         if a.orcid and a.author:
             author_orcids[a.author.mtid] = a.orcid
-
-    upsert_institute_snippets(session, institutes)
-    known_list = list(known)
-    for ids in chunks(known_list):
-        session.execute(
-            delete(AuthorshipAffiliation).where(
-                AuthorshipAffiliation.authorship_id.in_(ids)
-            )
-        )
-    upsert(session, AuthorshipAffiliation, links, ["authorship_id", "institute_id"])
-    if authorship_updates:
-        session.execute(update(Authorship), authorship_updates)
-    if author_orcids:
-        existing = set(
-            session.scalars(
-                select(Author.mtid).where(Author.mtid.in_(list(author_orcids)))
-            )
-        )
-        rows = [
-            {"mtid": k, "orcid": v} for k, v in author_orcids.items() if k in existing
-        ]
-        if rows:
-            session.execute(update(Author), rows)
-    for ids in chunks(list(publication_ids)):
-        session.execute(
-            update(Publication)
-            .where(Publication.mtid.in_(ids))
-            .values(affiliations_fetched_at=utcnow())
-        )
+    upsert_institutes(session, institutes)
+    replace_affiliations(
+        session, publication_ids, links, authorship_updates, author_orcids
+    )
     return len(links)
-
-
-def _missing_query(institute_id: int | None) -> Any:
-    stmt = select(Publication.mtid).where(Publication.affiliations_fetched_at.is_(None))
-    if institute_id is not None:
-        stmt = stmt.where(
-            Publication.mtid.in_(
-                select(PublicationInstitute.publication_id).where(
-                    PublicationInstitute.institute_id == institute_id
-                )
-            )
-        )
-    return stmt
-
-
-def count_missing(session: Session, institute_id: int | None = None) -> int:
-    sub = _missing_query(institute_id).subquery()
-    return session.scalar(select(func.count()).select_from(sub)) or 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,11 +129,7 @@ def backfill_affiliations(
     total = count_missing(session, institute_id)
     done = 0
     while True:
-        ids = list(
-            session.scalars(
-                _missing_query(institute_id).order_by(Publication.mtid).limit(batch)
-            )
-        )
+        ids = missing_batch(session, institute_id, batch)
         if not ids:
             return done
         fetch_and_store_affiliations(

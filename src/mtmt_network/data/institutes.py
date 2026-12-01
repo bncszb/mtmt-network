@@ -1,14 +1,16 @@
-"""Queries over the stored institute hierarchy, and institute lookup."""
+"""Stored institutes: hierarchy queries, lookup and writes."""
 
 from __future__ import annotations
 
 import unicodedata
 from collections import defaultdict
+from collections.abc import Iterable, Sequence
 
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from mtmt_network.data.models import Institute, InstituteLink
+from mtmt_network.data.models import Institute, InstituteLink, utcnow
+from mtmt_network.data.upsert import Row, upsert
 
 # --- hierarchy -------------------------------------------------------------
 
@@ -125,3 +127,51 @@ def find_institutes(session: Session, query: str) -> list[Institute]:
             hits.append(inst)
     hits.sort(key=lambda i: (i.valid_to_year is not None, not i.is_root, i.name))
     return hits
+
+
+# --- writes ----------------------------------------------------------------
+
+
+def upsert_institutes(session: Session, rows: Iterable[Row]) -> None:
+    """Upsert institute rows, deduplicated by mtid. Does not commit."""
+    unique = {r["mtid"]: r for r in rows}
+    upsert(session, Institute, list(unique.values()), ["mtid"])
+
+
+def reset_crawl(session: Session, root_id: int) -> None:
+    """Mark ``root_id`` and its stored subtree as not crawled. Does not commit."""
+    session.execute(
+        update(Institute)
+        .where(Institute.mtid.in_(list(subtree_depths(session, root_id))))
+        .values(children_fetched_at=None)
+    )
+
+
+def pending_crawl(session: Session, root_id: int) -> list[Institute]:
+    """Units in the stored subtree of ``root_id`` with uncrawled children."""
+    subtree = subtree_depths(session, root_id)
+    return [
+        inst
+        for inst in session.scalars(
+            select(Institute).where(Institute.children_fetched_at.is_(None))
+        )
+        if inst.mtid in subtree and (inst.children_count or 0) > 0
+    ]
+
+
+def replace_children(session: Session, parent: Institute, rows: Sequence[Row]) -> None:
+    """Store ``parent``'s children and links, replacing earlier links, and mark
+    it as crawled. Does not commit."""
+    upsert_institutes(session, rows)
+    session.execute(delete(InstituteLink).where(InstituteLink.parent_id == parent.mtid))
+    upsert(
+        session,
+        InstituteLink,
+        [
+            {"parent_id": parent.mtid, "child_id": r["mtid"]}
+            for r in rows
+            if r["mtid"] != parent.mtid
+        ],
+        ["parent_id", "child_id"],
+    )
+    parent.children_fetched_at = utcnow()
