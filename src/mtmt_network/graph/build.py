@@ -30,6 +30,10 @@ type GraphLevel = Literal["author", "institute"]
 class GraphOptions:
     institute_id: int | None = None
     """Only papers downloaded for this institute (``download -i``)."""
+    authors: frozenset[int] | None = None
+    """Only papers with at least one of these registered authors."""
+    otype: str | None = None
+    """Only this publication type, e.g. ``JournalArticle``."""
     year_from: int | None = None
     year_to: int | None = None
     max_authors: int | None = 50
@@ -79,6 +83,16 @@ def _pub_scope(opts: GraphOptions) -> Select[int]:
         stmt = stmt.where(Publication.published_year >= opts.year_from)
     if opts.year_to is not None:
         stmt = stmt.where(Publication.published_year <= opts.year_to)
+    if opts.otype is not None:
+        stmt = stmt.where(Publication.otype == opts.otype)
+    if opts.authors is not None:
+        stmt = stmt.where(
+            Publication.mtid.in_(
+                select(Authorship.publication_id).where(
+                    Authorship.author_id.in_(sorted(opts.authors))
+                )
+            )
+        )
     if opts.institute_id is not None:
         stmt = stmt.where(
             Publication.mtid.in_(

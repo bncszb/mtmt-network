@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,14 @@ from mtmt_network.data.models import (
 )
 from mtmt_network.data.upsert import JSON
 from mtmt_network.graph import GraphOptions, build_coauthor_graph, build_graph
+from mtmt_network.graph.animate import (
+    AnimationOptions,
+    animate,
+    build_snapshots,
+    frames,
+    layout,
+    windows,
+)
 from mtmt_network.scraper.affiliations import backfill_affiliations
 from mtmt_network.scraper.api import Page, PublicationQuery
 from mtmt_network.scraper.download import (
@@ -526,3 +535,83 @@ def test_download_authors_resumes(session: Session) -> None:
     } == {(1, 10), (2, 10), (1, 20), (3, 20), (4, 20)}
     assert session.get(Publication, 5) is None
     assert count_missing(session) == 0
+
+
+def _animation_db(session: Session) -> AnimationOptions:
+    crawl_institute_tree(session, FakeClient([]), 1)  # 1 -> 2, 3; 2 -> 4, 5
+    recs = [
+        _pub(1, 2011, [10, 11, 90]),
+        _pub(2, 2012, [10, 11, 90]),
+        _pub(3, 2012, [10, 91]),  # 91: only one paper in any window
+        _pub(4, 2013, [11, 12]),
+        _pub(5, 2014, [12, 11, 92]),
+        _pub(6, 2014, [12, 92]),
+    ]
+    # 10, 11, 12 are in unit 4; 90-92 are external co-authors.
+    units = {10: [4], 11: [4], 12: [4], 90: [EXTERNAL], 91: [EXTERNAL]}
+    download(
+        session,
+        FakeClient(recs, units=units),
+        institute_id=1,
+        year_from=2011,
+        year_to=2014,
+    )
+    return AnimationOptions(
+        units=(2,),
+        year_from=2011,
+        year_to=2014,
+        window_years=2,
+        frames_per_step=4,
+        hold_frames=2,
+        label_min_papers=2,
+        width=3,
+        height=3,
+        dpi=40,
+    )
+
+
+def test_animation_windows() -> None:
+    opts = AnimationOptions(units=(1,), year_from=2011, year_to=2020, window_years=3)
+    ws = windows(opts)
+    assert (ws[0].label, ws[-1].label, len(ws)) == ("2011–2013", "2018–2020", 8)
+    two = windows(replace(opts, step_years=2))
+    assert [w.year_from for w in two] == [2011, 2013, 2015, 2017]
+    one = windows(replace(opts, window_years=1, year_to=2011))
+    assert [w.label for w in one] == ["2011"]
+
+
+def test_animation_snapshots_and_frames(session: Session) -> None:
+    opts = _animation_db(session)
+    snaps = build_snapshots(session, opts)
+    assert [s.window.label for s in snaps] == ["2011–2012", "2012–2013", "2013–2014"]
+    first = snaps[0].graph
+    # 10 and 11 are the pool (>= 2 papers under unit 2); 90 is a co-author
+    # with 2 papers; 91 has only 1 paper in the window, so is hidden.
+    assert {n: d["pool"] for n, d in first.nodes(data=True)} == {
+        "a:10": True,
+        "a:11": True,
+        "a:90": False,
+    }
+    layout(snaps, opts)
+    assert all(set(s.pos) == set(s.graph) for s in snaps)
+    # People in two consecutive windows stay where they were on average.
+    shared = set(snaps[0].pos) & set(snaps[1].pos)
+    for axis in (0, 1):
+        before = sum(snaps[0].pos[n][axis] for n in shared) / len(shared)
+        after = sum(snaps[1].pos[n][axis] for n in shared) / len(shared)
+        assert after == pytest.approx(before)
+
+    fs = list(frames(snaps, opts))
+    assert len(fs) == 3 * opts.hold_frames + 2 * opts.frames_per_step
+    # 90 leaves after the first window: fully visible, then fades out.
+    mid = fs[opts.hold_frames + opts.frames_per_step // 2 - 1]
+    alpha = {n.key: n.alpha for n in mid.nodes}
+    assert 0 < alpha["a:90"] < 1 and alpha["a:10"] == 1
+    assert all(n.name.startswith("Author") for n in mid.nodes)
+
+
+def test_animation_renders_gif(session: Session, tmp_path: Path) -> None:
+    opts = _animation_db(session)
+    out = tmp_path / "net.gif"
+    report = animate(session, opts, out)
+    assert report.frames > 0 and out.stat().st_size > 0

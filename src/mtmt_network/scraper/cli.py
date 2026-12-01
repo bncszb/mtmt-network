@@ -21,6 +21,7 @@ from mtmt_network.graph import (
     build_graph,
     write_graph,
 )
+from mtmt_network.graph.animate import AnimationOptions, animate
 from mtmt_network.scraper.affiliations import (
     BackfillProgress,
     backfill_affiliations,
@@ -528,3 +529,110 @@ def graph_cmd(
         f"large) -> {g.number_of_nodes()} {graph_level} nodes, "
         f"{g.number_of_edges()} edges -> " + ", ".join(str(f) for f in files)
     )
+
+
+@app.command("animate")
+def animate_cmd(
+    units: Annotated[
+        list[int],
+        typer.Option(
+            "--unit",
+            "-u",
+            help="Units defining the main pool, with their stored sub-units "
+            "(repeatable).",
+        ),
+    ],
+    year_from: Annotated[int, typer.Option("--from", help="First year (inclusive).")],
+    year_to: Annotated[int, typer.Option("--to", help="Last year (inclusive).")],
+    out: Annotated[
+        Path, typer.Option("--out", "-o", help="Output file: .mp4 (ffmpeg) or .gif.")
+    ],
+    db: DbOption = None,
+    otype: TypeOption = None,
+    window: Annotated[
+        int, typer.Option("--window", min=1, help="Window length in years.")
+    ] = 3,
+    step: Annotated[
+        int, typer.Option("--step", min=1, help="Years the window moves per step.")
+    ] = 1,
+    pool_min_papers: Annotated[
+        int,
+        typer.Option(
+            "--pool-min-papers",
+            min=1,
+            help="Papers under the units in the whole period to be in the main "
+            "pool (as in download-authors --min-papers).",
+        ),
+    ] = 2,
+    min_papers: Annotated[
+        int,
+        typer.Option(
+            "--min-papers",
+            min=1,
+            help="Papers in the window for a co-author outside the pool to be shown.",
+        ),
+    ] = 2,
+    label_min_papers: Annotated[
+        int,
+        typer.Option(
+            "--label-min-papers",
+            min=1,
+            help="Papers in the window for a name to be shown.",
+        ),
+    ] = 8,
+    max_labels: Annotated[
+        int,
+        typer.Option("--max-labels", min=0, help="At most this many names per frame."),
+    ] = 25,
+    max_authors: Annotated[
+        int,
+        typer.Option(
+            "--max-authors", min=0, help="Skip papers with more authors (0 = off)."
+        ),
+    ] = 50,
+    frames_per_step: Annotated[
+        int, typer.Option("--frames-per-step", min=1, help="Transition frames.")
+    ] = 24,
+    hold_frames: Annotated[
+        int, typer.Option("--hold-frames", min=0, help="Still frames per window.")
+    ] = 8,
+    fps: Annotated[int, typer.Option("--fps", min=1)] = 12,
+    seed: Annotated[int, typer.Option("--seed", help="Layout random seed.")] = 0,
+) -> None:
+    """Animate the co-authorship network of the main pool over a moving window.
+
+    Main pool (highlighted): people with >= --pool-min-papers papers under the
+    units in the period. Grey: their co-authors.
+    """
+    opts = AnimationOptions(
+        units=tuple(units),
+        year_from=year_from,
+        year_to=year_to,
+        window_years=window,
+        step_years=step,
+        otype=otype,
+        pool_min_papers=pool_min_papers,
+        min_papers=min_papers,
+        label_min_papers=label_min_papers,
+        max_labels=max_labels,
+        max_authors=max_authors or None,
+        frames_per_step=frames_per_step,
+        hold_frames=hold_frames,
+        fps=fps,
+        seed=seed,
+    )
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
+    with sessions() as session:
+        report = animate(session, opts, out)
+    for s in report.snapshots:
+        g = s.graph
+        pool = sum(1 for _, d in g.nodes(data=True) if d["pool"])
+        typer.echo(
+            f"  {s.window.label}: {pool} main pool, {g.number_of_nodes() - pool} "
+            f"co-authors, {g.number_of_edges()} links"
+        )
+    if not report.frames:
+        typer.echo("Nothing to draw: no papers in scope.", err=True)
+        raise typer.Exit(1)
+    typer.echo(f"{report.frames} frames -> {out}")

@@ -72,6 +72,18 @@ uv run mtmt-scraper graph -i 252 --from 2020 --to 2024 -o out/se.graphml
 #    --include-unregistered    also add authors without MTMT id (by name; noisy)
 #    --include-editors         count editors / other contributors too
 
+# 7. Animated network over a moving window (.mp4 needs ffmpeg, or .gif).
+#    Main pool (red) = people with >= --pool-min-papers papers under the units,
+#    as in download-authors; grey = their co-authors. Positions flow between
+#    windows; people and links fade in/out.
+uv run mtmt-scraper animate -u 10377 -u 10383 -u 16680 --from 2011 --to 2020 \
+    --type JournalArticle -o out/anatomy.mp4
+#    --window 3 --step 1        window length / step in years
+#    --min-papers 2             papers in the window for a co-author to be shown
+#    --label-min-papers 8       papers in the window for a name to be shown
+#    --max-labels 25            at most this many names per frame
+#    --frames-per-step 24 --hold-frames 8 --fps 12 --seed 0
+
 # Semmelweis-internal co-authorship network, nodes tagged with their main department:
 uv run mtmt-scraper graph -i 252 -a 252 --from 2020 --to 2024 -o out/se_internal.graphml
 # Faculty-level collaboration network:
