@@ -82,7 +82,16 @@ uv run mtmt-scraper animate -u 10377 -u 10383 -u 16680 --from 2011 --to 2020 \
 #    --min-papers 2             papers in the window for a co-author to be shown
 #    --label-min-papers 8       papers in the window for a name to be shown
 #    --max-labels 25            at most this many names per frame
+#    --spread 2.0               spring length: larger pulls tight clusters apart
+#    -g NAME=ID[,ID]            colour the pool by home group (most listed), and
+#                               track links between groups; e.g. -g ASZFI=10377 -g HFI=10383
+#    --event 2016               dashed marker on the metric panels
 #    --frames-per-step 24 --hold-frames 8 --fps 12 --seed 0
+#    Side panels (computed on the pool-only network of each window): largest
+#    connected share, Louvain modularity + communities, average clustering,
+#    betweenness centralization + top broker, and with -g: share of links
+#    between groups and modularity of the groups. Also written to
+#    <out>_metrics.csv.
 
 # Semmelweis-internal co-authorship network, nodes tagged with their main department:
 uv run mtmt-scraper graph -i 252 -a 252 --from 2020 --to 2024 -o out/se_internal.graphml

@@ -7,12 +7,13 @@ from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 
+import networkx as nx
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from mtmt_network.data.affiliations import count_missing
-from mtmt_network.data.authors import affiliated_authors
+from mtmt_network.data.authors import affiliated_authors, home_groups
 from mtmt_network.data.db import make_session_factory
 from mtmt_network.data.institutes import find_institutes, institute_tree, unit_anchors
 from mtmt_network.data.models import (
@@ -36,6 +37,7 @@ from mtmt_network.graph.animate import (
     layout,
     windows,
 )
+from mtmt_network.graph.metrics import network_metrics
 from mtmt_network.scraper.affiliations import backfill_affiliations
 from mtmt_network.scraper.api import Page, PublicationQuery
 from mtmt_network.scraper.download import (
@@ -613,5 +615,39 @@ def test_animation_snapshots_and_frames(session: Session) -> None:
 def test_animation_renders_gif(session: Session, tmp_path: Path) -> None:
     opts = _animation_db(session)
     out = tmp_path / "net.gif"
-    report = animate(session, opts, out)
+    report = animate(session, replace(opts, groups=(("A", (4,)), ("B", (5,)))), out)
     assert report.frames > 0 and out.stat().st_size > 0
+    assert report.metrics_path is not None
+    rows = report.metrics_path.read_text().splitlines()
+    assert rows[0].startswith("window,year_from,year_to,nodes,")
+    assert len(rows) == 1 + len(report.snapshots)
+
+
+def test_network_metrics() -> None:
+    g = nx.Graph()
+    # Two triangles joined by one bridge c - d.
+    for u, v in [("a", "b"), ("b", "c"), ("a", "c"), ("d", "e"), ("e", "f")]:
+        g.add_edge(u, v, weight=1)
+    g.add_edge("d", "f", weight=1)
+    g.add_edge("c", "d", weight=1)
+    g.add_node("z")  # isolated
+    for n in g:
+        g.nodes[n]["label"] = n.upper()
+    groups = {"a": "X", "b": "X", "c": "X", "d": "Y", "e": "Y", "f": "Y"}
+    m = network_metrics(g, groups)
+    assert (m.nodes, m.components) == (7, 2)
+    assert m.largest_share == pytest.approx(6 / 7)
+    assert m.communities == 3  # two triangles + the isolated node
+    assert m.modularity > 0.3
+    assert m.top_broker in ("C", "D")
+    assert m.cross_group_share == pytest.approx(1 / 7)
+    assert m.group_modularity == pytest.approx(m.modularity, abs=0.01)
+    assert network_metrics(nx.Graph()).nodes == 0
+
+
+def test_home_groups(session: Session) -> None:
+    _animation_db(session)
+    # Authors 10, 11, 12 are all affiliated with unit 4 in the fake data.
+    homes = home_groups(session, {"A": [4], "B": [5]}, 2011, 2014)
+    assert homes == {10: "A", 11: "A", 12: "A"}
+    assert home_groups(session, {"B": [5]}, 2011, 2014) == {}

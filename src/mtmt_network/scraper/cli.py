@@ -531,6 +531,17 @@ def graph_cmd(
     )
 
 
+def _parse_group(spec: str) -> tuple[str, tuple[int, ...]]:
+    name, sep, ids = spec.partition("=")
+    try:
+        units = tuple(int(i) for i in ids.split(",") if i.strip())
+    except ValueError:
+        units = ()
+    if not sep or not name.strip() or not units:
+        raise typer.BadParameter(f"expected NAME=ID[,ID...], got {spec!r}")
+    return name.strip(), units
+
+
 @app.command("animate")
 def animate_cmd(
     units: Annotated[
@@ -549,6 +560,20 @@ def animate_cmd(
     ],
     db: DbOption = None,
     otype: TypeOption = None,
+    groups: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--group",
+            "-g",
+            help="NAME=ID[,ID...]: colour pool members by the group they list "
+            "most often and track links between groups (repeatable), e.g. "
+            "-g ASZFI=10377 -g HFI=10383.",
+        ),
+    ] = None,
+    events: Annotated[
+        list[float] | None,
+        typer.Option("--event", help="Mark this time on the metric panels, e.g. 2016."),
+    ] = None,
     window: Annotated[
         int, typer.Option("--window", min=1, help="Window length in years.")
     ] = 3,
@@ -584,6 +609,12 @@ def animate_cmd(
         int,
         typer.Option("--max-labels", min=0, help="At most this many names per frame."),
     ] = 25,
+    spread: Annotated[
+        float,
+        typer.Option(
+            "--spread", min=0.1, help="Spring length multiplier: larger = looser."
+        ),
+    ] = 2.0,
     max_authors: Annotated[
         int,
         typer.Option(
@@ -599,15 +630,19 @@ def animate_cmd(
     fps: Annotated[int, typer.Option("--fps", min=1)] = 12,
     seed: Annotated[int, typer.Option("--seed", help="Layout random seed.")] = 0,
 ) -> None:
-    """Animate the co-authorship network of the main pool over a moving window.
+    """Animate the co-authorship network of the main pool over a moving window,
+    with structure metrics of the pool network beside it.
 
-    Main pool (highlighted): people with >= --pool-min-papers papers under the
-    units in the period. Grey: their co-authors.
+    Main pool: people with >= --pool-min-papers papers under the units in the
+    period (coloured by --group if given). Grey: their co-authors. The metrics
+    are also written to <out>_metrics.csv.
     """
     opts = AnimationOptions(
         units=tuple(units),
         year_from=year_from,
         year_to=year_to,
+        groups=tuple(_parse_group(g) for g in groups or []),
+        events=tuple(events or []),
         window_years=window,
         step_years=step,
         otype=otype,
@@ -615,6 +650,7 @@ def animate_cmd(
         min_papers=min_papers,
         label_min_papers=label_min_papers,
         max_labels=max_labels,
+        spread=spread,
         max_authors=max_authors or None,
         frames_per_step=frames_per_step,
         hold_frames=hold_frames,
@@ -625,14 +661,27 @@ def animate_cmd(
     sessions = make_session_factory(cfg.db)
     with sessions() as session:
         report = animate(session, opts, out)
+
+    def pct(v: float | None) -> str:
+        return "   -" if v is None else f"{v:4.2f}"
+
+    typer.echo(
+        "window      pool  co-auth  largest  comm  modul  clust  centr"
+        + ("  between  grp-mod" if opts.groups else "")
+    )
     for s in report.snapshots:
-        g = s.graph
-        pool = sum(1 for _, d in g.nodes(data=True) if d["pool"])
-        typer.echo(
-            f"  {s.window.label}: {pool} main pool, {g.number_of_nodes() - pool} "
-            f"co-authors, {g.number_of_edges()} links"
+        m = s.metrics
+        line = (
+            f"{s.window.label:<10} {m.nodes:>5}  {s.graph.number_of_nodes() - m.nodes:>7}"
+            f"  {pct(m.largest_share):>7}  {m.communities:>4}  {pct(m.modularity):>5}"
+            f"  {pct(m.clustering):>5}  {pct(m.betweenness_centralization):>5}"
         )
+        if opts.groups:
+            line += f"  {pct(m.cross_group_share):>7}  {pct(m.group_modularity):>7}"
+        typer.echo(line)
     if not report.frames:
         typer.echo("Nothing to draw: no papers in scope.", err=True)
         raise typer.Exit(1)
     typer.echo(f"{report.frames} frames -> {out}")
+    if report.metrics_path:
+        typer.echo(f"metrics -> {report.metrics_path}")

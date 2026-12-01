@@ -68,3 +68,25 @@ def affiliated_authors(
         if len(pubs) >= min_papers
     ]
     return sorted(out, key=lambda a: (-a.papers, a.label))
+
+
+def home_groups(
+    session: Session,
+    groups: dict[str, Iterable[int]],
+    year_from: int,
+    year_to: int,
+    *,
+    otype: str | None = None,
+) -> dict[int, str]:
+    """Each registered author's group: the one (of ``groups``, name -> units,
+    sub-units included) they list most often on papers in the period. Ties
+    go to the group listed first. Authors with no such paper are omitted."""
+    counts: dict[int, dict[str, int]] = {}
+    for name, units in groups.items():
+        for a in affiliated_authors(session, units, year_from, year_to, otype=otype):
+            counts.setdefault(a.author_id, {})[name] = a.papers
+    order = list(groups)
+    return {
+        author: max(order, key=lambda g: (by_group.get(g, 0), -order.index(g)))
+        for author, by_group in counts.items()
+    }
