@@ -44,6 +44,18 @@ uv run mtmt-scraper download -i 252 --from 2015 --to 2024
 #    --refresh            re-fetch finished years from scratch (picks up upstream edits)
 #    --skip-affiliations  faster; fetch them later with `affiliations`
 #    --store-raw          also keep the full JSON record (~25 KB each)
+#    --type JournalArticle  only this publication type (MTMT otype)
+#    -i is repeatable: -i 10377 -i 10383 -i 16680
+
+# 3b. All publications of the people affiliated with some units, in the same window.
+#     People = registered authors with >= --min-papers stored papers under the
+#     units (or their stored sub-units) in the window; run 3. for the units first.
+uv run mtmt-scraper download-authors -u 10377 -u 10383 -u 16680 \
+    --from 2011 --to 2020 --type JournalArticle --list     # preview the people
+uv run mtmt-scraper download-authors -u 10377 -u 10383 -u 16680 \
+    --from 2011 --to 2020 --type JournalArticle            # download, restartable
+#    Papers already stored, unchanged upstream, with affiliations are only
+#    linked, not re-stored, so overlapping co-authors cost one listing request.
 
 # 4. Backfill per-author affiliations for stored papers that lack them
 uv run mtmt-scraper affiliations [-i 252]

@@ -174,16 +174,51 @@ class PublicationInstitute(Base):
     institute_id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
 
-class SyncState(Base):
-    """Download progress per (institute, year, core filter): makes it restartable."""
+class PublicationAuthorQuery(Base):
+    """Which author query a publication was downloaded for."""
+
+    __tablename__ = "publication_author_queries"
+
+    publication_id: Mapped[int] = mapped_column(
+        ForeignKey("publications.mtid", ondelete="CASCADE"), primary_key=True
+    )
+    author_id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+
+ANY_TYPE = ""
+"""``otype`` key value of a download without a publication type filter."""
+
+
+class SyncCursor:
+    """Keyset cursor of a restartable download: the largest publication
+    ``mtid`` stored so far, and how many of how many."""
+
+    last_mtid: Mapped[int] = mapped_column(default=0)
+    fetched: Mapped[int] = mapped_column(default=0)
+    total: Mapped[int | None]
+    done: Mapped[bool] = mapped_column(default=False)
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+class SyncState(SyncCursor, Base):
+    """Institute download progress per (institute, year, filters)."""
 
     __tablename__ = "sync_state"
 
     institute_id: Mapped[int] = mapped_column(primary_key=True)
     year: Mapped[int] = mapped_column(primary_key=True)
     core_only: Mapped[bool] = mapped_column(primary_key=True)
-    last_mtid: Mapped[int] = mapped_column(default=0)
-    fetched: Mapped[int] = mapped_column(default=0)
-    total: Mapped[int | None]
-    done: Mapped[bool] = mapped_column(default=False)
-    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+    otype: Mapped[str] = mapped_column(primary_key=True, default=ANY_TYPE)
+    """Publication type filter, e.g. ``JournalArticle``; ``ANY_TYPE`` if none."""
+
+
+class AuthorSyncState(SyncCursor, Base):
+    """Author download progress per (author, year range, filters)."""
+
+    __tablename__ = "author_sync_state"
+
+    author_id: Mapped[int] = mapped_column(primary_key=True)
+    year_from: Mapped[int] = mapped_column(primary_key=True)
+    year_to: Mapped[int] = mapped_column(primary_key=True)
+    core_only: Mapped[bool] = mapped_column(primary_key=True)
+    otype: Mapped[str] = mapped_column(primary_key=True, default=ANY_TYPE)

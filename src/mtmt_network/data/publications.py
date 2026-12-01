@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import ClassVar
@@ -11,10 +11,13 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from mtmt_network.data.models import (
+    ANY_TYPE,
     Author,
     Authorship,
+    AuthorSyncState,
     Base,
     Publication,
+    PublicationAuthorQuery,
     PublicationInstitute,
     SyncState,
     utcnow,
@@ -72,6 +75,13 @@ class PublicationInstituteRow(TableRow):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class PublicationAuthorQueryRow(TableRow):
+    model: ClassVar[type[Base]] = PublicationAuthorQuery
+    publication_id: int
+    author_id: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class AuthorRow(TableRow):
     model: ClassVar[type[Base]] = Author
     mtid: int
@@ -106,7 +116,6 @@ def replace_publications(
     authors: Sequence[AuthorRow],
     authorships: Sequence[AuthorshipRow],
     *,
-    institute_id: int,
     keep_raw: bool = False,
 ) -> None:
     """Upsert publications and authors, and replace the publications' author
@@ -122,13 +131,49 @@ def replace_publications(
     for ids in chunks(pub_ids):
         session.execute(delete(Authorship).where(Authorship.publication_id.in_(ids)))
     upsert(session, authorships)
+
+
+def link_to_institute(
+    session: Session, publication_ids: Sequence[int], institute_id: int
+) -> None:
+    """Record that these publications came from an institute query."""
     upsert(
         session,
         [
             PublicationInstituteRow(publication_id=pid, institute_id=institute_id)
-            for pid in pub_ids
+            for pid in publication_ids
         ],
     )
+
+
+def link_to_author(
+    session: Session, publication_ids: Sequence[int], author_id: int
+) -> None:
+    """Record that these publications came from an author query."""
+    upsert(
+        session,
+        [
+            PublicationAuthorQueryRow(publication_id=pid, author_id=author_id)
+            for pid in publication_ids
+        ],
+    )
+
+
+def up_to_date(session: Session, last_modified: Mapping[int, str | None]) -> set[int]:
+    """Publication ids (keys of ``last_modified``) already stored with the same
+    upstream ``last_modified`` and with affiliations: no need to store again.
+    Unknown modification times never count as up to date."""
+    known = {k: v for k, v in last_modified.items() if v is not None}
+    out: set[int] = set()
+    for ids in chunks(list(known)):
+        rows = session.execute(
+            select(Publication.mtid, Publication.last_modified).where(
+                Publication.mtid.in_(ids),
+                Publication.affiliations_fetched_at.is_not(None),
+            )
+        )
+        out.update(mtid for mtid, lm in rows if lm == known[mtid])
+    return out
 
 
 def authorship_ids(
@@ -146,15 +191,50 @@ def authorship_ids(
 
 
 def sync_state(
-    session: Session, institute_id: int, year: int, core_only: bool
+    session: Session,
+    institute_id: int,
+    year: int,
+    *,
+    core_only: bool,
+    otype: str | None,
 ) -> SyncState:
-    """The download cursor for (institute, year, core filter), created if new."""
-    state = session.get(SyncState, (institute_id, year, core_only))
+    """The institute download cursor for these filters, created if new."""
+    key = (institute_id, year, core_only, otype or ANY_TYPE)
+    state = session.get(SyncState, key)
     if state is None:
         state = SyncState(
             institute_id=institute_id,
             year=year,
             core_only=core_only,
+            otype=otype or ANY_TYPE,
+            last_mtid=0,
+            fetched=0,
+            done=False,
+        )
+        session.add(state)
+        session.flush()
+    return state
+
+
+def author_sync_state(
+    session: Session,
+    author_id: int,
+    year_from: int,
+    year_to: int,
+    *,
+    core_only: bool,
+    otype: str | None,
+) -> AuthorSyncState:
+    """The author download cursor for these filters, created if new."""
+    key = (author_id, year_from, year_to, core_only, otype or ANY_TYPE)
+    state = session.get(AuthorSyncState, key)
+    if state is None:
+        state = AuthorSyncState(
+            author_id=author_id,
+            year_from=year_from,
+            year_to=year_to,
+            core_only=core_only,
+            otype=otype or ANY_TYPE,
             last_mtid=0,
             fetched=0,
             done=False,

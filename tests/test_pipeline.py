@@ -11,21 +11,30 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from mtmt_network.data.affiliations import count_missing
+from mtmt_network.data.authors import affiliated_authors
 from mtmt_network.data.db import make_session_factory
 from mtmt_network.data.institutes import find_institutes, institute_tree, unit_anchors
 from mtmt_network.data.models import (
     Author,
     Authorship,
     AuthorshipAffiliation,
+    AuthorSyncState,
     Institute,
     Publication,
+    PublicationAuthorQuery,
+    PublicationInstitute,
     SyncState,
 )
 from mtmt_network.data.upsert import JSON
 from mtmt_network.graph import GraphOptions, build_coauthor_graph, build_graph
 from mtmt_network.scraper.affiliations import backfill_affiliations
-from mtmt_network.scraper.api import Page
-from mtmt_network.scraper.download import download, store_publications
+from mtmt_network.scraper.api import Page, PublicationQuery
+from mtmt_network.scraper.download import (
+    DownloadOptions,
+    download,
+    download_authors,
+    store_publications,
+)
 from mtmt_network.scraper.institutes import crawl_institute_tree
 from mtmt_network.scraper.parse import parse_publication
 from mtmt_network.scraper.schemas import (
@@ -102,23 +111,31 @@ class FakeClient:
         self.pub_calls = 0
         self.child_calls = 0
         self.authorship_requests: list[list[int]] = []
+        self.queries: list[PublicationQuery] = []
         self._lock = threading.Lock()
         self.fail_after = fail_after
 
     def publications_page(
-        self,
-        *,
-        institute_id: int,
-        year: int,
-        after_mtid: int,
-        core_only: bool = True,
-        size: int = 100,
+        self, query: PublicationQuery, *, after_mtid: int, size: int = 100
     ) -> Page[PublicationRecord]:
         self.pub_calls += 1
+        self.queries.append(query)
         if self.fail_after is not None and self.pub_calls > self.fail_after:
             raise ConnectionError("boom")
         rest = [
-            r for r in self.records if r.published_year == year and r.mtid > after_mtid
+            r
+            for r in self.records
+            if r.published_year is not None
+            and query.year_from <= r.published_year <= query.year_to
+            and r.mtid > after_mtid
+            and (
+                query.author_id is None
+                or any(
+                    a.author is not None and a.author.mtid == query.author_id
+                    for a in r.authorships
+                )
+            )
+            and (query.otype is None or r.otype == query.otype)
         ]
         return Page(rest[:size], len(rest))
 
@@ -227,8 +244,8 @@ def test_parse_api_json() -> None:
 
 def test_upsert_is_idempotent(session: Session) -> None:
     recs = [_pub(1, 2020, [10, 11]), _pub(2, 2020, [11, None])]
-    store_publications(session, recs, institute_id=252)
-    store_publications(session, recs, institute_id=252)
+    store_publications(session, recs)
+    store_publications(session, recs)
     session.commit()
     assert _count(session, Publication) == 2
     assert _count(session, Authorship) == 4
@@ -242,14 +259,24 @@ def test_download_resumes_after_failure(session: Session) -> None:
     flaky = FakeClient(recs, units=units, fail_after=2)
     with pytest.raises(ConnectionError):
         download(
-            session, flaky, institute_id=252, year_from=2021, year_to=2021, page_size=3
+            session,
+            flaky,
+            institute_id=252,
+            year_from=2021,
+            year_to=2021,
+            opts=DownloadOptions(page_size=3),
         )
-    state = session.get(SyncState, (252, 2021, True))
+    state = session.get(SyncState, (252, 2021, True, ""))
     assert state is not None and state.fetched == 6 and not state.done
 
     ok = FakeClient(recs, units=units)
     n = download(
-        session, ok, institute_id=252, year_from=2021, year_to=2021, page_size=3
+        session,
+        ok,
+        institute_id=252,
+        year_from=2021,
+        year_to=2021,
+        opts=DownloadOptions(page_size=3),
     )
     assert n == 1
     assert ok.pub_calls == 1
@@ -270,7 +297,7 @@ def test_backfill_affiliations(session: Session) -> None:
         institute_id=1,
         year_from=2021,
         year_to=2021,
-        with_affiliations=False,
+        opts=DownloadOptions(with_affiliations=False),
     )
     assert count_missing(session) == 4
     assert backfill_affiliations(session, client, batch=3) == 4
@@ -283,8 +310,7 @@ def test_backfill_affiliations(session: Session) -> None:
         institute_id=1,
         year_from=2021,
         year_to=2021,
-        refresh=True,
-        with_affiliations=False,
+        opts=DownloadOptions(refresh=True, with_affiliations=False),
     )
     assert count_missing(session) == 4
 
@@ -316,7 +342,7 @@ def test_coauthor_graph(session: Session) -> None:
         _pub(3, 2022, [10, None]),
         _pub(4, 2022, [20, 21, 22, 23]),
     ]
-    store_publications(session, recs, institute_id=252)
+    store_publications(session, recs)
     session.commit()
 
     g = build_coauthor_graph(session, GraphOptions(max_authors=3))
@@ -375,7 +401,14 @@ def test_parallel_affiliation_fetch(session: Session) -> None:
     recs = [_pub(i, 2020, [1, 2, 3, None]) for i in range(1, 16)]
     units = {1: [4], 2: [4], 3: [5]}
     client = FakeClient(recs, units=units)
-    download(session, client, institute_id=1, year_from=2020, year_to=2020, workers=4)
+    download(
+        session,
+        client,
+        institute_id=1,
+        year_from=2020,
+        year_to=2020,
+        opts=DownloadOptions(workers=4),
+    )
     assert _count(session, AuthorshipAffiliation) == 45
     assert len(client.authorship_requests) == 3  # 20 + 20 + 5
     # Unregistered authorships (author None) are skipped by default.
@@ -396,9 +429,100 @@ def test_unregistered_affiliations_opt_in(session: Session) -> None:
         institute_id=1,
         year_from=2020,
         year_to=2020,
-        include_unregistered=True,
+        opts=DownloadOptions(include_unregistered=True),
     )
     texts = session.scalars(
         select(Authorship.affiliation_text).where(Authorship.author_id.is_(None))
     ).all()
     assert texts == ["Somewhere, Hungary"] * 3
+
+
+def test_publication_query_params() -> None:
+    q = PublicationQuery(
+        year_from=2011, year_to=2020, author_id=7, otype="JournalArticle"
+    )
+    conds = [v for k, v in q.params() if k == "cond"]
+    assert conds == [
+        "published;eq;true",
+        "authors;eq;7",
+        "publishedYear;ge;2011",
+        "publishedYear;le;2020",
+        "otype;eq;JournalArticle",
+        "core;eq;true",
+    ]
+    single = PublicationQuery(year_from=2015, year_to=2015, institute_id=3)
+    assert "publishedYear;eq;2015" in [v for _, v in single.params()]
+
+
+def _modified(rec: PublicationRecord, stamp: str) -> PublicationRecord:
+    return rec.model_copy(update={"last_modified": stamp})
+
+
+def test_unchanged_publications_are_not_stored_again(session: Session) -> None:
+    recs = [_modified(_pub(i, 2020, [1, 2]), "t1") for i in range(1, 4)]
+    client = FakeClient(recs, units={1: [4]})
+    download(session, client, institute_id=1, year_from=2020, year_to=2020)
+    first = len(client.authorship_requests)
+    # Same papers via another institute: linked, but affiliations not refetched.
+    download(session, client, institute_id=2, year_from=2020, year_to=2020)
+    assert len(client.authorship_requests) == first
+    assert _count(session, PublicationInstitute) == 6
+    # Changed upstream: stored and affiliations fetched again.
+    client.records[0] = _modified(client.records[0], "t2")
+    download(session, client, institute_id=3, year_from=2020, year_to=2020)
+    assert len(client.authorship_requests) == first + 1
+    assert count_missing(session) == 0
+
+
+def test_affiliated_authors(session: Session) -> None:
+    client = FakeClient([])
+    crawl_institute_tree(session, client, 1)  # 1 -> 2, 3; 2 -> 4, 5
+    recs = [
+        _pub(1, 2012, [10, 11, 12]),
+        _pub(2, 2013, [10, 11]),
+        _pub(3, 2019, [10, 12]),  # outside the window
+    ]
+    # 10 and 11 are in unit 4 (under 2), 12 is external.
+    client = FakeClient(recs, units={10: [4], 11: [5], 12: [EXTERNAL]})
+    download(session, client, institute_id=1, year_from=2012, year_to=2019)
+    picked = affiliated_authors(session, [2], 2011, 2015, min_papers=2)
+    assert [(a.author_id, a.papers) for a in picked] == [(10, 2), (11, 2)]
+    assert affiliated_authors(session, [3], 2011, 2015) == []
+    assert [a.author_id for a in affiliated_authors(session, [4], 2011, 2020)] == [10]
+
+
+def test_download_authors_resumes(session: Session) -> None:
+    recs = [
+        _pub(1, 2012, [10, 20]),
+        _pub(2, 2013, [10]),
+        _pub(3, 2014, [20]),
+        _pub(4, 2014, [20, 30]),
+        _pub(5, 2030, [10]),  # outside the window
+    ]
+    flaky = FakeClient(recs, units={10: [4]}, fail_after=2)
+    opts = DownloadOptions(page_size=1)
+    with pytest.raises(ConnectionError):
+        download_authors(
+            session, flaky, [10, 20], year_from=2011, year_to=2020, opts=opts
+        )
+    # Author 10 finished (2 pages); the request for author 20 failed.
+    done = session.get(AuthorSyncState, (10, 2011, 2020, True, ""))
+    assert done is not None and done.fetched == 2 and done.done
+    partial = session.get(AuthorSyncState, (20, 2011, 2020, True, ""))
+    assert partial is not None and partial.fetched == 0 and not partial.done
+
+    ok = FakeClient(recs, units={10: [4]})
+    n = download_authors(session, ok, [10, 20], year_from=2011, year_to=2020, opts=opts)
+    assert n == 3  # author 10: one check, nothing new; author 20: 1, 3, 4
+    assert ok.pub_calls == 1 + 3
+    assert all(q.author_id in (10, 20) for q in ok.queries)
+    assert {
+        (p, a)
+        for p, a in session.execute(
+            select(
+                PublicationAuthorQuery.publication_id, PublicationAuthorQuery.author_id
+            )
+        )
+    } == {(1, 10), (2, 10), (1, 20), (3, 20), (4, 20)}
+    assert session.get(Publication, 5) is None
+    assert count_missing(session) == 0

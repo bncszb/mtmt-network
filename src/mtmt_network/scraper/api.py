@@ -53,6 +53,38 @@ class Page[T]:
         return not self.items or len(self.items) >= self.total
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PublicationQuery:
+    """Filter for ``/api/publication``: published records in a year range,
+    optionally of one institute (including predecessor/sub-units, as MTMT
+    resolves ``inia``) and/or one author."""
+
+    year_from: int
+    year_to: int
+    institute_id: int | None = None
+    author_id: int | None = None
+    otype: str | None = None
+    """Publication type, e.g. ``JournalArticle``."""
+    core_only: bool = True
+
+    def params(self) -> list[Param]:
+        out: list[Param] = [("cond", "published;eq;true")]
+        if self.institute_id is not None:
+            out.append(("cond", f"institutes;inia;{self.institute_id}"))
+        if self.author_id is not None:
+            out.append(("cond", f"authors;eq;{self.author_id}"))
+        if self.year_from == self.year_to:
+            out.append(("cond", f"publishedYear;eq;{self.year_from}"))
+        else:
+            out.append(("cond", f"publishedYear;ge;{self.year_from}"))
+            out.append(("cond", f"publishedYear;le;{self.year_to}"))
+        if self.otype is not None:
+            out.append(("cond", f"otype;eq;{self.otype}"))
+        if self.core_only:
+            out.append(("cond", "core;eq;true"))
+        return out
+
+
 def _keyset(after_mtid: int, size: int = MAX_PAGE_SIZE) -> list[Param]:
     """Keyset pagination (``sort=mtid,asc`` + ``mtid > after``) instead of page
     numbers: the API caps any query at 5000 results, but each keyset query
@@ -153,23 +185,13 @@ class MtmtClient:
 
     def publications_page(
         self,
+        query: PublicationQuery,
         *,
-        institute_id: int,
-        year: int,
         after_mtid: int,
-        core_only: bool = True,
         size: int = MAX_PAGE_SIZE,
     ) -> Page[PublicationRecord]:
-        """One page of publications of ``institute_id`` in ``year``."""
-        params: list[Param] = [
-            ("cond", "published;eq;true"),
-            ("cond", f"institutes;inia;{institute_id}"),
-            ("cond", f"publishedYear;eq;{year}"),
-            *_keyset(after_mtid, size),
-        ]
-        if core_only:
-            params.append(("cond", "core;eq;true"))
-        data = self.get("/publication", params)
+        """One page of publications matching ``query`` after ``after_mtid``."""
+        data = self.get("/publication", [*query.params(), *_keyset(after_mtid, size)])
         resp = PublicationList.model_validate(data)
         return Page(resp.content, resp.paging.total, raw=data.get("content", []))
 

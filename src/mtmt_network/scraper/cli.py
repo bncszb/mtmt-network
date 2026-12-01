@@ -10,9 +10,10 @@ import typer
 
 from mtmt_network.config import Settings, get_settings
 from mtmt_network.data.affiliations import count_missing
+from mtmt_network.data.authors import affiliated_authors
 from mtmt_network.data.db import make_session_factory
 from mtmt_network.data.institutes import find_institutes, institute_tree
-from mtmt_network.data.stats import sync_summary, table_counts
+from mtmt_network.data.stats import author_sync_summary, sync_summary, table_counts
 from mtmt_network.graph import (
     GraphFormat,
     GraphLevel,
@@ -25,7 +26,13 @@ from mtmt_network.scraper.affiliations import (
     backfill_affiliations,
 )
 from mtmt_network.scraper.api import MAX_PAGE_SIZE, MtmtClient
-from mtmt_network.scraper.download import Progress, download
+from mtmt_network.scraper.download import (
+    AuthorProgress,
+    DownloadOptions,
+    Progress,
+    download,
+    download_authors,
+)
 from mtmt_network.scraper.institutes import (
     CrawlProgress,
     crawl_institute_tree,
@@ -172,53 +179,69 @@ def institutes_tree_cmd(
         typer.echo(f"{'  ' * d}{inst.mtid:>6}  {inst.label}{kind}")
 
 
+AllPubsOption = Annotated[
+    bool,
+    typer.Option(
+        "--all",
+        help="Include non-core publications too (default: core/scientific only).",
+    ),
+]
+TypeOption = Annotated[
+    str | None,
+    typer.Option(
+        "--type",
+        help="Only this publication type (MTMT otype), e.g. JournalArticle.",
+    ),
+]
+RefreshOption = Annotated[
+    bool,
+    typer.Option(
+        "--refresh",
+        help="Re-download finished queries from scratch (to pick up edits).",
+    ),
+]
+StoreRawOption = Annotated[
+    bool,
+    typer.Option(
+        "--store-raw", help="Also keep the full JSON record (~25 KB/publication)."
+    ),
+]
+SkipAffiliationsOption = Annotated[
+    bool,
+    typer.Option(
+        "--skip-affiliations",
+        help="Don't fetch per-author department affiliations (faster; "
+        "backfill later with `affiliations`).",
+    ),
+]
+PageSizeOption = Annotated[
+    int | None,
+    typer.Option(
+        min=1, max=MAX_PAGE_SIZE, help="Records per request (MTMT_PAGE_SIZE)."
+    ),
+]
+
+
 @app.command("download")
 def download_cmd(
-    institute: Annotated[
-        int, typer.Option("--institute", "-i", help="Institute mtid.")
+    institutes: Annotated[
+        list[int],
+        typer.Option("--institute", "-i", help="Institute mtid (repeatable)."),
     ],
     year_from: Annotated[int, typer.Option("--from", help="First year (inclusive).")],
     year_to: Annotated[
         int | None, typer.Option("--to", help="Last year (inclusive). Default: --from.")
     ] = None,
     db: DbOption = None,
-    all_pubs: Annotated[
-        bool,
-        typer.Option(
-            "--all",
-            help="Include non-core publications too (default: core/scientific only).",
-        ),
-    ] = False,
-    refresh: Annotated[
-        bool,
-        typer.Option(
-            "--refresh",
-            help="Re-download already fetched years from scratch (to pick up edits).",
-        ),
-    ] = False,
-    store_raw: Annotated[
-        bool,
-        typer.Option(
-            "--store-raw", help="Also keep the full JSON record (~25 KB/publication)."
-        ),
-    ] = False,
-    skip_affiliations: Annotated[
-        bool,
-        typer.Option(
-            "--skip-affiliations",
-            help="Don't fetch per-author department affiliations (faster; "
-            "backfill later with `affiliations`).",
-        ),
-    ] = False,
+    otype: TypeOption = None,
+    all_pubs: AllPubsOption = False,
+    refresh: RefreshOption = False,
+    store_raw: StoreRawOption = False,
+    skip_affiliations: SkipAffiliationsOption = False,
     concurrency: ConcurrencyOption = None,
-    page_size: Annotated[
-        int | None,
-        typer.Option(
-            min=1, max=MAX_PAGE_SIZE, help="Records per request (MTMT_PAGE_SIZE)."
-        ),
-    ] = None,
+    page_size: PageSizeOption = None,
 ) -> None:
-    """Upsert the publications of an institute between two years.
+    """Upsert the publications of institutes between two years.
 
     Restartable: interrupting and re-running continues where it left off.
     """
@@ -227,24 +250,110 @@ def download_cmd(
     def report(p: Progress) -> None:
         total = "?" if p.total is None else p.total
         mark = " done" if p.done else ""
-        typer.echo(f"  {p.year}: {p.fetched}/{total}{mark}")
+        typer.echo(f"  {p.institute_id} {p.year}: {p.fetched}/{total}{mark}")
 
     cfg = _settings(db)
+    opts = DownloadOptions(
+        core_only=not all_pubs,
+        otype=otype,
+        refresh=refresh,
+        store_raw=store_raw,
+        with_affiliations=not skip_affiliations,
+        workers=concurrency or cfg.concurrency,
+        include_unregistered=cfg.unregistered_affiliations,
+        page_size=page_size or cfg.page_size,
+    )
     sessions = make_session_factory(cfg.db)
+    n = 0
     with MtmtClient(cfg) as client, sessions() as session:
-        n = download(
+        for institute in institutes:
+            n += download(
+                session,
+                client,
+                institute_id=institute,
+                year_from=year_from,
+                year_to=year_to,
+                opts=opts,
+                on_progress=report,
+            )
+    typer.echo(f"Fetched {n} publication records this run.")
+
+
+@app.command("download-authors")
+def download_authors_cmd(
+    units: Annotated[
+        list[int],
+        typer.Option(
+            "--unit",
+            "-u",
+            help="Select people affiliated with this unit or its stored "
+            "sub-units (repeatable).",
+        ),
+    ],
+    year_from: Annotated[int, typer.Option("--from", help="First year (inclusive).")],
+    year_to: Annotated[int, typer.Option("--to", help="Last year (inclusive).")],
+    min_papers: Annotated[
+        int,
+        typer.Option(
+            "--min-papers",
+            min=1,
+            help="Only people with at least this many stored papers under the "
+            "units in the window.",
+        ),
+    ] = 2,
+    list_only: Annotated[
+        bool, typer.Option("--list", help="Only list the selected people.")
+    ] = False,
+    db: DbOption = None,
+    otype: TypeOption = None,
+    all_pubs: AllPubsOption = False,
+    refresh: RefreshOption = False,
+    store_raw: StoreRawOption = False,
+    skip_affiliations: SkipAffiliationsOption = False,
+    concurrency: ConcurrencyOption = None,
+    page_size: PageSizeOption = None,
+) -> None:
+    """Download all publications, in the same window, of the people affiliated
+    with the given units.
+
+    People are selected from already stored papers (run `download -i` for the
+    units first; `--type` also applies to the selection). Restartable.
+    """
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
+    with sessions() as session:
+        people = affiliated_authors(
+            session, units, year_from, year_to, min_papers=min_papers, otype=otype
+        )
+    typer.echo(f"{len(people)} people with >= {min_papers} papers under {units}.")
+    if list_only or not people:
+        for a in people:
+            typer.echo(f"  {a.author_id:>9}  {a.papers:>4}  {a.label}")
+        return
+
+    def report(p: AuthorProgress) -> None:
+        total = "?" if p.total is None else p.total
+        mark = " done" if p.done else ""
+        typer.echo(f"  [{p.index}/{p.of}] {p.author_id}: {p.fetched}/{total}{mark}")
+
+    opts = DownloadOptions(
+        core_only=not all_pubs,
+        otype=otype,
+        refresh=refresh,
+        store_raw=store_raw,
+        with_affiliations=not skip_affiliations,
+        workers=concurrency or cfg.concurrency,
+        include_unregistered=cfg.unregistered_affiliations,
+        page_size=page_size or cfg.page_size,
+    )
+    with MtmtClient(cfg) as client, sessions() as session:
+        n = download_authors(
             session,
             client,
-            institute_id=institute,
+            [a.author_id for a in people],
             year_from=year_from,
             year_to=year_to,
-            core_only=not all_pubs,
-            refresh=refresh,
-            store_raw=store_raw,
-            with_affiliations=not skip_affiliations,
-            workers=concurrency or cfg.concurrency,
-            include_unregistered=cfg.unregistered_affiliations,
-            page_size=page_size or cfg.page_size,
+            opts=opts,
             on_progress=report,
         )
     typer.echo(f"Fetched {n} publication records this run.")
@@ -293,13 +402,22 @@ def status_cmd(db: DbOption = None) -> None:
             typer.echo(f"{name:>24}: {count}")
         typer.echo(f"{'missing affiliations':>24}: {count_missing(session)}")
         states = sync_summary(session)
+        authors = author_sync_summary(session)
     if states:
-        typer.echo("\ninstitute  year  core  fetched/total  state")
+        typer.echo("\ninstitute  year  core  type            fetched/total  state")
     for s in states:
         typer.echo(
             f"{s.institute_id:>9}  {s.year}  {'yes' if s.core_only else 'no ':>4}"
+            f"  {s.otype or 'any':<14}"
             f"  {s.fetched:>7}/{s.total if s.total is not None else '?':<6}"
             f"  {'done' if s.done else 'partial'}"
+        )
+    if authors:
+        typer.echo("\nauthor window  type            authors done  fetched")
+    for a in authors:
+        typer.echo(
+            f"{a.year_from}-{a.year_to}      {a.otype or 'any':<14}"
+            f"  {a.done:>4}/{a.authors:<4}  {a.fetched:>7}"
         )
 
 
