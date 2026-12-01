@@ -11,8 +11,8 @@ from typing import Self, cast
 
 import httpx
 
+from mtmt_network.config import Settings
 from mtmt_network.data.upsert import JSON
-from mtmt_network.scraper.config import Settings
 from mtmt_network.scraper.schemas import (
     AuthorshipList,
     AuthorshipRecord,
