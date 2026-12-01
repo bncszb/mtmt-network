@@ -8,23 +8,23 @@ from typing import Annotated
 
 import typer
 
-from mtmt_scraper.affiliations import (
+from mtmt_network.scraper.affiliations import (
     BackfillProgress,
     backfill_affiliations,
     count_missing,
 )
-from mtmt_scraper.api import MAX_PAGE_SIZE, MtmtClient
-from mtmt_scraper.config import Settings, get_settings
-from mtmt_scraper.db import make_session_factory
-from mtmt_scraper.download import Progress, download, sync_summary, table_counts
-from mtmt_scraper.graph import (
+from mtmt_network.scraper.api import MAX_PAGE_SIZE, MtmtClient
+from mtmt_network.scraper.config import Settings, get_settings
+from mtmt_network.scraper.db import make_session_factory
+from mtmt_network.scraper.download import Progress, download, sync_summary, table_counts
+from mtmt_network.scraper.graph import (
     GraphFormat,
     GraphLevel,
     GraphOptions,
     build_graph,
     write_graph,
 )
-from mtmt_scraper.institutes import (
+from mtmt_network.scraper.institutes import (
     CrawlProgress,
     crawl_institute_tree,
     find_institutes,

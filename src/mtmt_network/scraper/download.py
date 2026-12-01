@@ -13,9 +13,6 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from sqlalchemy import delete, func, select
-from sqlalchemy.orm import Session
-
 from mtmt_scraper.affiliations import (
     AuthorshipSource,
     fetch_and_store_affiliations,
@@ -35,6 +32,8 @@ from mtmt_scraper.models import (
 from mtmt_scraper.parse import parse_publication
 from mtmt_scraper.schemas import PublicationRecord
 from mtmt_scraper.upsert import JSON, Row, chunks, upsert
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
 
 
 class PublicationSource(AuthorshipSource, Protocol):

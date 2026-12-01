@@ -10,18 +10,18 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from mtmt_scraper.affiliations import backfill_affiliations, count_missing
-from mtmt_scraper.api import Page
-from mtmt_scraper.db import make_session_factory
-from mtmt_scraper.download import download, store_publications
-from mtmt_scraper.graph import GraphOptions, build_coauthor_graph, build_graph
-from mtmt_scraper.institutes import (
+from mtmt_network.scraper.affiliations import backfill_affiliations, count_missing
+from mtmt_network.scraper.api import Page
+from mtmt_network.scraper.db import make_session_factory
+from mtmt_network.scraper.download import download, store_publications
+from mtmt_network.scraper.graph import GraphOptions, build_coauthor_graph, build_graph
+from mtmt_network.scraper.institutes import (
     crawl_institute_tree,
     find_institutes,
     institute_tree,
     unit_anchors,
 )
-from mtmt_scraper.models import (
+from mtmt_network.scraper.models import (
     Author,
     Authorship,
     AuthorshipAffiliation,
@@ -29,14 +29,14 @@ from mtmt_scraper.models import (
     Publication,
     SyncState,
 )
-from mtmt_scraper.parse import parse_publication
-from mtmt_scraper.schemas import (
+from mtmt_network.scraper.parse import parse_publication
+from mtmt_network.scraper.schemas import (
     AuthorshipRecord,
     InstituteRecord,
     PublicationList,
     PublicationRecord,
 )
-from mtmt_scraper.upsert import JSON
+from mtmt_network.scraper.upsert import JSON
 
 # University 1 -> faculties 2, 3; faculty 2 -> departments 4, 5.
 TREE: dict[int, list[int]] = {1: [2, 3], 2: [4, 5]}

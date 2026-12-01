@@ -14,8 +14,8 @@ import networkx as nx
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from mtmt_scraper.institutes import unit_anchors
-from mtmt_scraper.models import (
+from mtmt_network.scraper.institutes import unit_anchors
+from mtmt_network.scraper.models import (
     Author,
     Authorship,
     AuthorshipAffiliation,
@@ -23,7 +23,7 @@ from mtmt_scraper.models import (
     Publication,
     PublicationInstitute,
 )
-from mtmt_scraper.upsert import chunks
+from mtmt_network.scraper.upsert import chunks
 
 type GraphFormat = Literal["graphml", "gexf", "csv"]
 type GraphLevel = Literal["author", "institute"]

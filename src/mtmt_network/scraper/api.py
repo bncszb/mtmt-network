@@ -10,7 +10,6 @@ from types import TracebackType
 from typing import Self, cast
 
 import httpx
-
 from mtmt_scraper.config import Settings
 from mtmt_scraper.schemas import (
     AuthorshipList,
