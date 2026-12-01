@@ -211,18 +211,18 @@ def test_parse_api_json() -> None:
     assert resp.paging.total == 5512
     parsed = parse_publication(resp.content[0], data["content"][0])
     row = parsed.publication
-    assert (row["doi"], row["pubmed_id"], row["issn"]) == ("10.1/x", "42", "1")
-    assert (row["subtype"], row["languages"], row["keywords"]) == (
+    assert (row.doi, row.pubmed_id, row.issn) == ("10.1/x", "42", "1")
+    assert (row.subtype, row.languages, row.keywords) == (
         "Article",
         ["English"],
         ["pH"],
     )
-    assert row["best_quartile"] == "Q1"
-    assert "template" not in row["raw"]
+    assert row.best_quartile == "Q1"
+    assert row.raw is not None and "template" not in row.raw
     first, org = parsed.authorships
-    assert first["author_id"] == 5 and first["is_first"] and first["is_corresponding"]
-    assert org["kind"] == "org" and org["author_id"] is None
-    assert [a["mtid"] for a in parsed.authors] == [5]
+    assert first.author_id == 5 and first.is_first and first.is_corresponding
+    assert org.kind == "org" and org.author_id is None
+    assert [a.mtid for a in parsed.authors] == [5]
 
 
 def test_upsert_is_idempotent(session: Session) -> None:

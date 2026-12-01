@@ -67,12 +67,10 @@ def store_publications(
         parse_publication(r, raw[i] if store_raw else None)
         for i, r in enumerate(records)
     ]
-    # Deduplicate authors within the batch (same person on many papers).
-    authors = {a["mtid"]: a for p in parsed for a in p.authors}
     replace_publications(
         session,
         [p.publication for p in parsed],
-        list(authors.values()),
+        [a for p in parsed for a in p.authors],
         [a for p in parsed for a in p.authorships],
         institute_id=institute_id,
         keep_raw=not store_raw,

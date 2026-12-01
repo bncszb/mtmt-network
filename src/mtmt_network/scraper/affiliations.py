@@ -29,9 +29,9 @@ from mtmt_network.data.affiliations import (
 )
 from mtmt_network.data.institutes import upsert_institutes
 from mtmt_network.data.publications import authorship_ids
-from mtmt_network.data.upsert import Row, chunks
+from mtmt_network.data.upsert import chunks
 from mtmt_network.scraper.api import AUTHORSHIP_BATCH
-from mtmt_network.scraper.parse import institute_snippet_row
+from mtmt_network.scraper.parse import parse_affiliations
 from mtmt_network.scraper.schemas import AuthorshipRecord
 
 
@@ -78,31 +78,13 @@ def store_affiliations(
     if not publication_ids:
         return 0
     known = set(authorship_ids(session, publication_ids))
-    institutes: list[Row] = []
-    links: list[Row] = []
-    authorship_updates: list[Row] = []
-    author_orcids: dict[int, str] = {}
-    for a in records:
-        if a.mtid not in known:
-            continue  # changed upstream since the publication page was fetched
-        institutes.extend(institute_snippet_row(o) for o in a.organizations)
-        links.extend(
-            {"authorship_id": a.mtid, "institute_id": o.mtid} for o in a.organizations
-        )
-        authorship_updates.append(
-            {
-                "mtid": a.mtid,
-                "orcid": a.orcid or None,
-                "affiliation_text": a.affiliation or None,
-            }
-        )
-        if a.orcid and a.author:
-            author_orcids[a.author.mtid] = a.orcid
-    upsert_institutes(session, institutes)
+    # Skip authorships changed upstream since the publication page was fetched.
+    rows = parse_affiliations([a for a in records if a.mtid in known])
+    upsert_institutes(session, rows.institutes)
     replace_affiliations(
-        session, publication_ids, links, authorship_updates, author_orcids
+        session, publication_ids, rows.links, rows.details, rows.orcids
     )
-    return len(links)
+    return len(rows.links)
 
 
 @dataclass(frozen=True, slots=True)

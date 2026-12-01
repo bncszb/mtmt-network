@@ -16,7 +16,7 @@ from mtmt_network.data.institutes import (
 )
 from mtmt_network.data.models import Institute
 from mtmt_network.scraper.api import Page
-from mtmt_network.scraper.parse import institute_full_row, institute_snippet_row
+from mtmt_network.scraper.parse import institute_full_row, root_institute_row
 from mtmt_network.scraper.schemas import InstituteRecord
 
 
@@ -32,9 +32,7 @@ class InstituteSource(Protocol):
 
 def update_institutes(session: Session, client: InstituteSource) -> int:
     """Upsert the top-level institutes."""
-    rows = [
-        {**institute_snippet_row(i), "is_root": True} for i in client.root_institutes()
-    ]
+    rows = [root_institute_row(i) for i in client.root_institutes()]
     upsert_institutes(session, rows)
     session.commit()
     return len(rows)

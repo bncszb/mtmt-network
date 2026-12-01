@@ -5,14 +5,57 @@ from __future__ import annotations
 import unicodedata
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import ClassVar
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from mtmt_network.data.models import Institute, InstituteLink, utcnow
-from mtmt_network.data.upsert import Row, upsert
+from mtmt_network.data.models import Base, Institute, InstituteLink, utcnow
+from mtmt_network.data.upsert import TableRow, upsert
 
 # --- hierarchy -------------------------------------------------------------
+
+
+# --- rows ------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class InstituteSnippetRow(TableRow):
+    """Columns available on every institute snippet (e.g. in affiliations)."""
+
+    model: ClassVar[type[Base]] = Institute
+    mtid: int
+    name: str
+    name_eng: str | None
+    label: str
+    children_count: int | None
+    valid_from_year: int | None
+    valid_to_year: int | None
+    updated_at: datetime = field(default_factory=utcnow)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RootInstituteRow(InstituteSnippetRow):
+    """A snippet from the top-level institute list."""
+
+    is_root: bool | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class InstituteRow(RootInstituteRow):
+    """A full institute record."""
+
+    abbreviation: str | None
+    kind: str | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class InstituteLinkRow(TableRow):
+    model: ClassVar[type[Base]] = InstituteLink
+    parent_id: int
+    child_id: int
 
 
 def children_map(session: Session) -> dict[int, list[int]]:
@@ -132,10 +175,12 @@ def find_institutes(session: Session, query: str) -> list[Institute]:
 # --- writes ----------------------------------------------------------------
 
 
-def upsert_institutes(session: Session, rows: Iterable[Row]) -> None:
+def upsert_institutes[R: InstituteSnippetRow](
+    session: Session, rows: Iterable[R]
+) -> None:
     """Upsert institute rows, deduplicated by mtid. Does not commit."""
-    unique = {r["mtid"]: r for r in rows}
-    upsert(session, Institute, list(unique.values()), ["mtid"])
+    unique = {r.mtid: r for r in rows}
+    upsert(session, list(unique.values()))
 
 
 def reset_crawl(session: Session, root_id: int) -> None:
@@ -159,19 +204,19 @@ def pending_crawl(session: Session, root_id: int) -> list[Institute]:
     ]
 
 
-def replace_children(session: Session, parent: Institute, rows: Sequence[Row]) -> None:
+def replace_children(
+    session: Session, parent: Institute, children: Sequence[InstituteRow]
+) -> None:
     """Store ``parent``'s children and links, replacing earlier links, and mark
     it as crawled. Does not commit."""
-    upsert_institutes(session, rows)
+    upsert_institutes(session, children)
     session.execute(delete(InstituteLink).where(InstituteLink.parent_id == parent.mtid))
     upsert(
         session,
-        InstituteLink,
         [
-            {"parent_id": parent.mtid, "child_id": r["mtid"]}
-            for r in rows
-            if r["mtid"] != parent.mtid
+            InstituteLinkRow(parent_id=parent.mtid, child_id=c.mtid)
+            for c in children
+            if c.mtid != parent.mtid
         ],
-        ["parent_id", "child_id"],
     )
     parent.children_fetched_at = utcnow()
