@@ -8,13 +8,14 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from mtmt_scraper.api import Page
-from mtmt_scraper.models import Institute, InstituteLink, utcnow
-from mtmt_scraper.parse import institute_full_row, institute_snippet_row
-from mtmt_scraper.schemas import InstituteRecord
-from mtmt_scraper.upsert import upsert
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
+
+from mtmt_network.data.models import Institute, InstituteLink, utcnow
+from mtmt_network.data.upsert import upsert
+from mtmt_network.scraper.api import Page
+from mtmt_network.scraper.parse import institute_full_row, institute_snippet_row
+from mtmt_network.scraper.schemas import InstituteRecord
 
 
 class InstituteSource(Protocol):

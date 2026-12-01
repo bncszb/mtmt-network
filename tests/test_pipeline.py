@@ -10,18 +10,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from mtmt_network.scraper.affiliations import backfill_affiliations, count_missing
-from mtmt_network.scraper.api import Page
-from mtmt_network.scraper.db import make_session_factory
-from mtmt_network.scraper.download import download, store_publications
-from mtmt_network.scraper.graph import GraphOptions, build_coauthor_graph, build_graph
-from mtmt_network.scraper.institutes import (
-    crawl_institute_tree,
-    find_institutes,
-    institute_tree,
-    unit_anchors,
-)
-from mtmt_network.scraper.models import (
+from mtmt_network.data.db import make_session_factory
+from mtmt_network.data.institutes import find_institutes, institute_tree, unit_anchors
+from mtmt_network.data.models import (
     Author,
     Authorship,
     AuthorshipAffiliation,
@@ -29,6 +20,12 @@ from mtmt_network.scraper.models import (
     Publication,
     SyncState,
 )
+from mtmt_network.data.upsert import JSON
+from mtmt_network.graph import GraphOptions, build_coauthor_graph, build_graph
+from mtmt_network.scraper.affiliations import backfill_affiliations, count_missing
+from mtmt_network.scraper.api import Page
+from mtmt_network.scraper.download import download, store_publications
+from mtmt_network.scraper.institutes import crawl_institute_tree
 from mtmt_network.scraper.parse import parse_publication
 from mtmt_network.scraper.schemas import (
     AuthorshipRecord,
@@ -36,7 +33,6 @@ from mtmt_network.scraper.schemas import (
     PublicationList,
     PublicationRecord,
 )
-from mtmt_network.scraper.upsert import JSON
 
 # University 1 -> faculties 2, 3; faculty 2 -> departments 4, 5.
 TREE: dict[int, list[int]] = {1: [2, 3], 2: [4, 5]}

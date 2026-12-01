@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
-from mtmt_network.scraper.models import Base
+from mtmt_network.data.models import Base
 
 type Row = dict[str, Any]
 type JSON = dict[str, Any]

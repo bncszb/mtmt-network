@@ -8,6 +8,16 @@ from typing import Annotated
 
 import typer
 
+from mtmt_network.data.db import make_session_factory
+from mtmt_network.data.institutes import find_institutes, institute_tree
+from mtmt_network.data.stats import sync_summary, table_counts
+from mtmt_network.graph import (
+    GraphFormat,
+    GraphLevel,
+    GraphOptions,
+    build_graph,
+    write_graph,
+)
 from mtmt_network.scraper.affiliations import (
     BackfillProgress,
     backfill_affiliations,
@@ -15,20 +25,10 @@ from mtmt_network.scraper.affiliations import (
 )
 from mtmt_network.scraper.api import MAX_PAGE_SIZE, MtmtClient
 from mtmt_network.scraper.config import Settings, get_settings
-from mtmt_network.scraper.db import make_session_factory
-from mtmt_network.scraper.download import Progress, download, sync_summary, table_counts
-from mtmt_network.scraper.graph import (
-    GraphFormat,
-    GraphLevel,
-    GraphOptions,
-    build_graph,
-    write_graph,
-)
+from mtmt_network.scraper.download import Progress, download
 from mtmt_network.scraper.institutes import (
     CrawlProgress,
     crawl_institute_tree,
-    find_institutes,
-    institute_tree,
     update_institutes,
 )
 

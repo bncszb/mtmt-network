@@ -1,21 +1,19 @@
-"""Co-authorship network construction and export."""
+"""Co-authorship network construction."""
 
 from __future__ import annotations
 
-import csv
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from itertools import combinations
-from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
 import networkx as nx
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from mtmt_network.scraper.institutes import unit_anchors
-from mtmt_network.scraper.models import (
+from mtmt_network.data.institutes import unit_anchors
+from mtmt_network.data.models import (
     Author,
     Authorship,
     AuthorshipAffiliation,
@@ -23,9 +21,8 @@ from mtmt_network.scraper.models import (
     Publication,
     PublicationInstitute,
 )
-from mtmt_network.scraper.upsert import chunks
+from mtmt_network.data.upsert import chunks
 
-type GraphFormat = Literal["graphml", "gexf", "csv"]
 type GraphLevel = Literal["author", "institute"]
 
 
@@ -250,55 +247,3 @@ def build_graph(session: Session, opts: GraphOptions) -> GraphReport:
 def build_coauthor_graph(session: Session, opts: GraphOptions) -> nx.Graph:
     """Shortcut returning only the graph."""
     return build_graph(session, opts).graph
-
-
-# --- export ----------------------------------------------------------------
-
-
-def _clean_for_export(g: nx.Graph) -> nx.Graph:
-    """GraphML/GEXF can't store ``None`` attribute values."""
-    h = g.copy()
-    items: list[dict[str, Any]] = [d for _, d in h.nodes(data=True)]
-    items += [d for _, _, d in h.edges(data=True)]
-    for data in items:
-        for k in [k for k, v in data.items() if v is None]:
-            del data[k]
-    return h
-
-
-def _columns(rows: Iterable[dict[str, Any]], first: list[str]) -> list[str]:
-    seen = {k for r in rows for k in r}
-    return [c for c in first if c in seen] + sorted(seen - set(first))
-
-
-def write_graph(g: nx.Graph, path: Path, fmt: GraphFormat) -> list[Path]:
-    """Write the graph; returns the created file(s)."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if fmt == "graphml":
-        nx.write_graphml(_clean_for_export(g), path)
-        return [path]
-    if fmt == "gexf":
-        nx.write_gexf(_clean_for_export(g), path)
-        return [path]
-
-    nodes_path = path.with_name(f"{path.stem}_nodes.csv")
-    edges_path = path.with_name(f"{path.stem}_edges.csv")
-    node_rows = [{"id": n, **d} for n, d in g.nodes(data=True)]
-    edge_rows = [
-        {
-            "source": u,
-            "target": v,
-            **d,
-            "newman_weight": round(float(d.get("newman_weight", 0.0)), 6),
-        }
-        for u, v, d in g.edges(data=True)
-    ]
-    for p, rows, first in (
-        (nodes_path, node_rows, ["id", "mtid", "label", "papers"]),
-        (edges_path, edge_rows, ["source", "target", "weight", "newman_weight"]),
-    ):
-        with p.open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=_columns(rows, first))
-            w.writeheader()
-            w.writerows(rows)
-    return [nodes_path, edges_path]

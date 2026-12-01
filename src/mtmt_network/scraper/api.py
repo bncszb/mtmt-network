@@ -10,8 +10,10 @@ from types import TracebackType
 from typing import Self, cast
 
 import httpx
-from mtmt_scraper.config import Settings
-from mtmt_scraper.schemas import (
+
+from mtmt_network.data.upsert import JSON
+from mtmt_network.scraper.config import Settings
+from mtmt_network.scraper.schemas import (
     AuthorshipList,
     AuthorshipRecord,
     InstituteList,
@@ -20,7 +22,6 @@ from mtmt_scraper.schemas import (
     PublicationList,
     PublicationRecord,
 )
-from mtmt_scraper.upsert import JSON
 
 logger = logging.getLogger(__name__)
 

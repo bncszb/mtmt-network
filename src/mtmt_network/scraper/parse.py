@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from mtmt_network.scraper.models import utcnow
+from mtmt_network.data.models import utcnow
+from mtmt_network.data.upsert import JSON, Row
 from mtmt_network.scraper.schemas import (
     AuthorshipRecord,
     InstituteRecord,
     PublicationRecord,
 )
-from mtmt_network.scraper.upsert import JSON, Row
 
 _RAW_DROP = {"template", "template2"}
 

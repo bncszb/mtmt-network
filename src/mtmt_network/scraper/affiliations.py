@@ -23,9 +23,7 @@ from typing import Any, Protocol
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from mtmt_network.scraper.api import AUTHORSHIP_BATCH
-from mtmt_network.scraper.institutes import upsert_institute_snippets
-from mtmt_network.scraper.models import (
+from mtmt_network.data.models import (
     Author,
     Authorship,
     AuthorshipAffiliation,
@@ -33,8 +31,10 @@ from mtmt_network.scraper.models import (
     PublicationInstitute,
     utcnow,
 )
+from mtmt_network.data.upsert import Row, chunks, upsert
+from mtmt_network.scraper.api import AUTHORSHIP_BATCH
+from mtmt_network.scraper.institutes import upsert_institute_snippets
 from mtmt_network.scraper.schemas import AuthorshipRecord, InstituteRecord
-from mtmt_network.scraper.upsert import Row, chunks, upsert
 
 
 class AuthorshipSource(Protocol):

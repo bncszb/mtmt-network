@@ -5,9 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from mtmt_scraper.models import Base
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
+
+from mtmt_network.data.models import Base
 
 
 def _sqlite_pragmas(dbapi_conn: Any, _record: Any) -> None:
