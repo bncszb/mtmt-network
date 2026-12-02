@@ -93,6 +93,15 @@ uv run mtmt-scraper animate -u 10377 -u 10383 -u 16680 --from 2011 --to 2020 \
 #    between groups and modularity of the groups. Also written to
 #    <out>_metrics.csv.
 
+# 8. Flat CSV for analysis elsewhere: one row per author on each paper downloaded
+#    for the groups' units, paper fields repeated (co-authorship = self-join on
+#    publication_mtid). Columns: publication_mtid, year, title, subtype, journal,
+#    quartile, citations, author_mtid (empty if unregistered), name, group (the
+#    group(s) the author listed on that paper). Editors are left out.
+#    JournalArticle includes conference abstracts: filter on `subtype`.
+uv run mtmt-network export --db data/etk.sqlite -g PTE=10215 -g SE=10287 \
+    --from 2011 --to 2026 --type JournalArticle -o out/etk_authorships.csv
+
 # Semmelweis-internal co-authorship network, nodes tagged with their main department:
 uv run mtmt-scraper graph -i 252 -a 252 --from 2020 --to 2024 -o out/se_internal.graphml
 # Faculty-level collaboration network:

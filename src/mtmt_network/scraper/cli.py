@@ -12,6 +12,7 @@ from mtmt_network.config import Settings, get_settings
 from mtmt_network.data.affiliations import count_missing
 from mtmt_network.data.authors import affiliated_authors
 from mtmt_network.data.db import make_session_factory
+from mtmt_network.data.export import export_authorships
 from mtmt_network.data.institutes import find_institutes, institute_tree
 from mtmt_network.data.stats import author_sync_summary, sync_summary, table_counts
 from mtmt_network.graph import (
@@ -540,6 +541,40 @@ def _parse_group(spec: str) -> tuple[str, tuple[int, ...]]:
     if not sep or not name.strip() or not units:
         raise typer.BadParameter(f"expected NAME=ID[,ID...], got {spec!r}")
     return name.strip(), units
+
+
+@app.command("export")
+def export_cmd(
+    groups: Annotated[
+        list[str],
+        typer.Option(
+            "--group",
+            "-g",
+            help="NAME=ID[,ID]: units downloaded with `download -i` (repeatable).",
+        ),
+    ],
+    year_from: Annotated[int, typer.Option("--from", help="First year (inclusive).")],
+    year_to: Annotated[int, typer.Option("--to", help="Last year (inclusive).")],
+    output: Annotated[
+        Path, typer.Option("--output", "-o", dir_okay=False, help="CSV file.")
+    ],
+    db: DbOption = None,
+    otype: TypeOption = None,
+) -> None:
+    """Write one CSV row per author on each paper downloaded for the groups'
+    units, with the paper's fields and the group the author listed on it."""
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
+    with sessions() as session:
+        report = export_authorships(
+            session,
+            [_parse_group(g) for g in groups],
+            year_from,
+            year_to,
+            output,
+            otype=otype,
+        )
+    typer.echo(f"{report.publications} papers, {report.rows} rows -> {report.path}")
 
 
 @app.command("animate")
