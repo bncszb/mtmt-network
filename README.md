@@ -101,6 +101,11 @@ uv run mtmt-scraper animate -u 10377 -u 10383 -u 16680 --from 2011 --to 2020 \
 #    JournalArticle includes conference abstracts: filter on `subtype`.
 uv run mtmt-network export --db data/etk.sqlite -g PTE=10215 -g SE=10287 \
     --from 2011 --to 2026 --type JournalArticle -o out/etk_authorships.csv
+#    Load it back as a co-authorship graph without the database:
+#      from mtmt_network.graph import read_authorships, coauthor_graph, LoadOptions
+#      g = coauthor_graph(read_authorships("out/etk_authorships.csv"),
+#                         LoadOptions(subtypes=("Article",), groups_only=True))
+#    notebooks/etk_network.ipynb visualizes it (uv sync installs ipykernel).
 
 # Semmelweis-internal co-authorship network, nodes tagged with their main department:
 uv run mtmt-scraper graph -i 252 -a 252 --from 2020 --to 2024 -o out/se_internal.graphml

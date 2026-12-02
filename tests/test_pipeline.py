@@ -651,3 +651,38 @@ def test_home_groups(session: Session) -> None:
     homes = home_groups(session, {"A": [4], "B": [5]}, 2011, 2014)
     assert homes == {10: "A", 11: "A", 12: "A"}
     assert home_groups(session, {"B": [5]}, 2011, 2014) == {}
+
+
+def test_csv_loader(tmp_path: Path) -> None:
+    from mtmt_network.graph.load import LoadOptions, coauthor_graph, read_authorships
+
+    csv_path = tmp_path / "a.csv"
+    csv_path.write_text(
+        "publication_mtid,year,title,subtype,journal,quartile,citations,"
+        "author_mtid,name,group\n"
+        "1,2020,P1,Article,J,Q1,3,10,A B,PTE\n"
+        "1,2020,P1,Article,J,Q1,3,11,C D,SE\n"
+        "1,2020,P1,Article,J,Q1,3,,Ext X,\n"
+        "2,2021,P2,Article,J,,,10,A Béla,PTE;SE\n"
+        "2,2021,P2,Article,J,,,11,C D,SE\n"
+        "2,2021,P2,Article,J,,,12,E F,\n"
+        "3,2021,P3,Abstract,J,,,10,A B,PTE\n"
+        "3,2021,P3,Abstract,J,,,12,E F,\n",
+        encoding="utf-8",
+    )
+    rows = read_authorships(csv_path)
+    assert rows[3].groups == ("PTE", "SE")
+    g = coauthor_graph(rows)  # articles only, registered only
+    assert set(g) == {"10", "11", "12"}
+    e = g.edges["10", "11"]
+    assert (e["weight"], e["first_year"], e["last_year"]) == (2, 2020, 2021)
+    # paper 1 has 3 authors (the unregistered one counts): 1/2 + 1/2
+    assert e["newman_weight"] == pytest.approx(1.0)
+    assert g.nodes["10"]["papers"] == 2 and g.nodes["10"]["group"] == "PTE"
+    assert g.nodes["10"]["label"] == "A B"
+    assert set(coauthor_graph(rows, LoadOptions(groups_only=True))) == {"10", "11"}
+    assert g.has_edge("10", "12") and g.edges["10", "12"]["weight"] == 1
+    assert (
+        coauthor_graph(rows, LoadOptions(subtypes=None)).edges["10", "12"]["weight"]
+        == 2
+    )
