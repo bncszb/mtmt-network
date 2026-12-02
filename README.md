@@ -99,8 +99,10 @@ uv run mtmt-scraper animate -u 10377 -u 10383 -u 16680 --from 2011 --to 2020 \
 #    quartile, citations, author_mtid (empty if unregistered), name, group (the
 #    group(s) the author listed on that paper). Editors are left out.
 #    JournalArticle includes conference abstracts: filter on `subtype`.
-uv run mtmt-network export --db data/etk.sqlite -g PTE=10215 -g SE=10287 \
+uv run mtmt-network export --db data/etk.sqlite -g PTE=10215 -g SE=10287 -g SZTE=11640 \
+    -g DE=17182,17195,12434,17275,12438,22961 \
     --from 2011 --to 2026 --type JournalArticle -o out/etk_authorships.csv
+#    (scripts/etk_compare.sh downloads and exports these four faculties)
 #    Load it back as a co-authorship graph without the database:
 #      from mtmt_network.graph import read_authorships, coauthor_graph, LoadOptions
 #      g = coauthor_graph(read_authorships("out/etk_authorships.csv"),

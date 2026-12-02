@@ -1,16 +1,23 @@
 #!/usr/bin/env bash
-# PTE ETK vs SE (SOTE) ETK: core journal articles of both faculties over the
-# last 15 years, into their own SQLite file. Only the faculties' own papers are
-# downloaded, not the pool's other publications (no `download-authors`).
+# Faculties of health sciences of four universities: core journal articles over
+# the last 15 years, into their own SQLite file. Only the faculties' own papers
+# are downloaded, not the pool's other publications (no `download-authors`).
 #
-#   10215  Egészségtudományi Kar, PTE ETK      [2006-]
-#   10287  Egészségtudományi Kar, SE ETK2007   [2007-]
+#   PTE   10215  Egészségtudományi Kar, PTE ETK                     [2006-]
+#   SE    10287  Egészségtudományi Kar, SE ETK2007                  [2007-]
+#   SZTE  11640  Egészségtudományi és Szociális Képzési Kar, ETSZK  [2006-]
+#   DE    two faculties until 2022, then merged into the ETK:
+#         17182  Egészségügyi Kar (OEC) [2007-2010]   17275  Népegészségügyi Kar (OEC) [2007-2013]
+#         17195  Egészségügyi Kar (OEC) [2011-2013]   12438  Népegészségügyi Kar NK    [2014-2022]
+#         12434  Egészségügyi Kar EK    [2014-2022]
+#         22961  Egészségtudományi Kar ETK [2022-]  (took over the EK and NK units)
 #
 # The `institutes;inia` filter includes every sub-unit (departments, groups),
-# so one query per faculty and year is enough. The unit trees are crawled too,
-# so graph/animate can resolve the departments.
+# so one query per unit and year is enough. The unit trees are crawled too, so
+# the export can tell which faculty an author listed.
 #
-# Restartable: interrupt and re-run, it continues where it stopped.
+# Restartable: interrupt and re-run, it continues where it stopped. Units
+# already downloaded (PTE, SE) cost one request per year.
 # Override with env vars, e.g.  FROM=2010 TO=2024 DB=data/etk2.sqlite scripts/etk_compare.sh
 set -euo pipefail
 
@@ -18,20 +25,27 @@ DB="${DB:-data/etk.sqlite}"
 FROM="${FROM:-2011}"
 TO="${TO:-2026}" # 2026 isn't complete yet
 TYPE="${TYPE:-JournalArticle}"
-PTE_ETK=10215
-SE_ETK=10287
+PTE=10215
+SE=10287
+SZTE=11640
+DE=(17182 17195 12434 17275 12438 22961)
 
 cd "$(dirname "$0")/.."
 run() { uv run mtmt-network "$@"; }
 
+ALL=("$PTE" "$SE" "$SZTE" "${DE[@]}")
+DE_IDS=$(IFS=,; echo "${DE[*]}")
+
 echo "== Unit trees -> $DB"
-run institutes crawl "$PTE_ETK" --db "$DB"
-run institutes crawl "$SE_ETK" --db "$DB"
+for unit in "${ALL[@]}"; do
+    run institutes crawl "$unit" --db "$DB"
+done
 
 echo "== Journal articles $FROM-$TO"
-run download -i "$PTE_ETK" -i "$SE_ETK" --from "$FROM" --to "$TO" --type "$TYPE" --db "$DB"
+run download $(printf -- '-i %s ' "${ALL[@]}") --from "$FROM" --to "$TO" --type "$TYPE" --db "$DB"
 
 run status --db "$DB"
 
 echo "== CSV export -> out/etk_authorships.csv"
-run export -g PTE="$PTE_ETK" -g SE="$SE_ETK" --from "$FROM" --to "$TO" --type "$TYPE" --db "$DB" -o out/etk_authorships.csv
+run export -g PTE="$PTE" -g SE="$SE" -g SZTE="$SZTE" -g DE="$DE_IDS" \
+    --from "$FROM" --to "$TO" --type "$TYPE" --db "$DB" -o out/etk_authorships.csv
