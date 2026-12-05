@@ -128,6 +128,25 @@ uv run mtmt-scraper graph -i 252 -a 252 --from 2020 --to 2024 -o out/se_internal
 uv run mtmt-scraper graph -i 252 -a 252 --level institute --unit-depth 1 -o out/faculties.csv
 ```
 
+## Report: faculties of health sciences
+
+`mtmt_network.etk` analyses the four faculties from the two CSVs (`out/etk_authorships.csv`,
+`out/etk_authors.csv`) and builds a Hungarian slide deck:
+
+```sh
+uv run python -m mtmt_network.etk.report     # ~45 s -> reports/etk/
+```
+
+* `reports/etk/index.html`: the deck (arrow keys / click; print to PDF gives one slide per page)
+* `reports/etk/figures/{s,m,l}/*.png`: every figure in three 16:9 sizes (1280×720, 1920×1080,
+  2666×1500 px) with text scaled for each; `figures/README.md` lists them
+* `reports/etk/numbers.json`: every number quoted on the slides
+
+`analysis.py` holds the notebook's steps plus degree distribution fit, CPM communities, broker
+removal, tie strength / neighbourhood overlap (Fronczak et al. 2021) against the h-index, and
+quality per faculty. `plots.py` has one `draw_*(fig, scale, ...)` function per figure; `export()`
+renders one at all sizes.
+
 ## How downloading works
 
 * **API caps.** `/publication` returns at most 100 per page and stops any query at

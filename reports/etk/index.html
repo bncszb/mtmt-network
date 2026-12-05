@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egészségtudományi karok társszerzői hálózatai</title>
+<style>
+:root {
+  --ink: #1d1d1f; --muted: #6e6e73; --line: #e6e4df; --bg: #f4f3f0;
+  --accent: #2a78d6;
+  --w: 1280px; --h: 720px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #2b2b2e; }
+body { font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); }
+.deck { position: fixed; inset: 0; display: grid; place-items: center; }
+.slide {
+  position: absolute; width: var(--w); height: var(--h); background: #fff;
+  padding: 44px 60px 40px; display: none; flex-direction: column;
+  transform-origin: center center; overflow: hidden;
+}
+.slide.active { display: flex; }
+.kicker { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+h2 { font-size: 34px; margin: 0 0 18px; font-weight: 700; letter-spacing: -.01em; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; font-size: 20px; line-height: 1.4; }
+.fig { display: block; max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; margin: 0 auto; flex: 1 1 auto; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; flex: 1; min-height: 0; align-items: center; }
+.cols > div { min-height: 0; max-height: 100%; display: flex; flex-direction: column; gap: 10px; }
+.cols.wide-left { grid-template-columns: 1.6fr 1fr; }
+table.left td, table.left th { text-align: left; }
+td { white-space: nowrap; }
+td:first-child { white-space: normal; }
+.notes ul { margin: 0; padding-left: 1.1em; }
+.notes li { margin: 0 0 8px; }
+.takeaway { margin: 0; padding: 10px 16px; background: var(--bg); border-left: 4px solid var(--ink); border-radius: 4px; font-size: 18px; }
+.caption { margin: 0; color: var(--muted); font-size: 14px; }
+.big { font-size: 64px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+table { border-collapse: collapse; width: 100%; font-size: 18px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+thead th { border-bottom: 2px solid var(--ink); }
+table.compact { font-size: 15px; }
+table.compact td, table.compact th { padding: 5px 8px; }
+table.metrics td:first-child { color: var(--muted); }
+td small { color: var(--muted); }
+.fac { display: inline-block; padding: 0 7px; border-radius: 4px; background: var(--c); color: #fff; font-weight: 700; font-size: .85em; line-height: 1.5; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; }
+.cards > div { background: var(--bg); border-radius: 8px; padding: 18px 22px; }
+.cards b { font-size: 21px; }
+.cards p { margin: 8px 0 0; font-size: 18px; }
+.title { justify-content: center; padding: 80px 90px; }
+.title h1 { font-size: 52px; line-height: 1.1; margin: 28px 0 16px; letter-spacing: -.02em; }
+.title .sub { font-size: 24px; color: var(--muted); margin: 0 0 40px; max-width: 900px; }
+.title .meta { font-size: 18px; color: var(--muted); margin: 0; }
+.stripe { display: flex; gap: 6px; }
+.stripe i { display: block; width: 64px; height: 8px; border-radius: 4px; }
+.counter { position: fixed; right: 18px; bottom: 12px; color: #aaa; font: 13px system-ui; }
+.hint { position: fixed; left: 18px; bottom: 12px; color: #777; font: 13px system-ui; transition: opacity .6s; }
+.hint.gone { opacity: 0; }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { background: #fff; }
+  .deck { position: static; display: block; }
+  .slide { display: flex !important; position: relative; transform: none !important; page-break-after: always; }
+  .counter, .hint { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<section class="slide title"><div class="stripe"><i style="background:#2a78d6"></i><i style="background:#eb6834"></i><i style="background:#1baf7a"></i><i style="background:#eda100"></i></div><h1>Egészségtudományi karok társszerzői hálózatai</h1><p class='sub'>Összehasonlító elemzés a Granovetter-hipotézis és a komplex hálózatelmélet kontextusában</p><p class='meta'>PTE · SE · SZTE · DE — tudományos folyóiratcikkek, 2011–2025<br>Adatforrás: Magyar Tudományos Művek Tára (MTMT2)</p></section>
+<section class="slide "><div class="kicker">Bevezetés</div><h2>Kutatási kérdések</h2><div class="body"><div class="cards"><div><b>1. Hálózati architektúra</b><p>Elszigetelt „külön világok” a karok, vagy egy központi intézmény köré szerveződő csillagstruktúra?</p></div><div><b>2. Hídemberek</b><p>Kik kötik össze a karokat, és szétesne-e az együttműködés a kiesésükkel?</p></div><div><b>3. Tudományos minőség</b><p>A legjobb együttműködési hálózat tudománymetriailag is erősebb kart jelent? Mit mutat a saját lapban publikálás?</p></div><div><b>4. Granovetter-hipotézis</b><p>Magasabb h-indexet érnek-e el a gyengébb, alkalmi kötésekkel rendelkező kutatók?</p></div></div></div></section>
+<section class="slide "><div class="kicker">Adatok</div><h2>Minta és módszer</h2><div class="body"><div class="cols"><div><table class="compact left"><thead><tr><th></th><th>Kar</th></tr></thead><tbody><tr><td><span class="fac" style="--c:#2a78d6">PTE</span></td><td>Pécsi Tudományegyetem, Egészségtudományi Kar</td></tr><tr><td><span class="fac" style="--c:#eb6834">SE</span></td><td>Semmelweis Egyetem, Egészségtudományi Kar</td></tr><tr><td><span class="fac" style="--c:#1baf7a">SZTE</span></td><td>Szegedi Tudományegyetem, Egészségtudományi és Szociális Képzési Kar</td></tr><tr><td><span class="fac" style="--c:#eda100">DE</span></td><td>Debreceni Egyetem, Egészségügyi és Népegészségügyi Kar (2022-től ETK)</td></tr></tbody></table></div><div class='notes'><ul><li><b>Időszak:</b> 2011–2025, 15 teljes év (2026 még hiányos)</li><li><b>Csomópont:</b> kutató (MTMT-szerzőazonosító)</li><li><b>Él:</b> közös tudományos cikk; súly = közös cikkek száma, illetve Newman-súly Σ 1/(nₚ − 1)</li><li><b>Eszközök:</b> Python, NetworkX, pandas</li><li><b>Teljesítmény:</b> h-index és hivatkozások a szerzők MTMT összefoglaló táblázatából (teljes pálya)</li></ul></div></div></div></section>
+<section class="slide "><div class="kicker">Adatok</div><h2>Adatgyűjtés és szűrés</h2><div class="body"><div class="cols wide-left"><div><img class="fig" src="figures/s/01_adatszures.png" alt="Adatszűrés lépései: cikkek és szerzők száma"></div><div class='notes'><ul><li>A négy kar (és minden alegysége) összes MTMT-folyóiratcikke</li><li>Absztraktok és egyéb nem teljes cikkek kizárva (<i>Article</i> altípus)</li><li>50 szerzőnél többes cikkek kizárva (mindenkit összekötnének)</li><li><b>788</b> kari kutató, <b>4 204</b> cikk; közülük 694 főnek van kari társszerzője</li><li>Külső társszerzők kimaradnak a hálózatból</li></ul></div></div></div></section>
+<section class="slide "><div class="kicker">Adatok</div><h2>Kari besorolás ellenőrzése</h2><div class="body"><div class="cols"><div class="notes"><p>Az MTMT cikkenként tárolja, melyik kart adta meg a szerző. Minden kutatót ahhoz a karhoz soroltunk, amelyet a legtöbb cikkén megadott.</p><div class="big">4 / 788</div><p>kutató adott meg valaha egynél több vizsgált kart (0,5%); egy cikken belül két kart 2 esetben.</p><p><b>Következmény:</b> a „leggyakoribb kar” szabály gyakorlatilag egyértelmű, a többes affiliáció nem torzítja az eredményeket.</p></div><div><table class="compact"><thead><tr><th>Kutató</th><th>Besorolás</th><th>PTE</th><th>SE</th><th>SZTE</th><th>DE</th></tr></thead><tbody><tr><td>Zrínyi Miklós</td><td><span class="fac" style="--c:#2a78d6">PTE</span></td><td>14</td><td>0</td><td>2</td><td>0</td></tr><tr><td>Ujváriné Siket Adrienn</td><td><span class="fac" style="--c:#eda100">DE</span></td><td>2</td><td>0</td><td>0</td><td>19</td></tr><tr><td>Rajki Veronika</td><td><span class="fac" style="--c:#eb6834">SE</span></td><td>0</td><td>19</td><td>1</td><td>0</td></tr><tr><td>Soloh Anaam</td><td><span class="fac" style="--c:#2a78d6">PTE</span></td><td>1</td><td>1</td><td>0</td><td>0</td></tr></tbody></table><p class='caption'>Cikkek száma karonként, amelyen az adott kart megadta.</p></div></div></div></section>
+<section class="slide "><div class="kicker">Makroszint</div><h2>Publikációs aktivitás évente</h2><div class="body"><img class="fig" src="figures/l/02_cikkek_evente.png" alt="Tudományos cikkek évente karonként, és a közös cikkek"><p class='takeaway'>Az 4 204 cikkből csak <b>78</b> (1,9%) készült két vagy több kar szerzőivel.</p></div></section>
+<section class="slide "><div class="kicker">Makroszint</div><h2>A négy kar közös hálózata</h2><div class="body"><div class="cols wide-left"><div><img class="fig" src="figures/s/03_kozos_halozat.png" alt="A négy kar közös társszerzői hálózata (legnagyobb komponens)"></div><div class='notes'><ul><li>788 kutató, 3 368 társszerzői kapcsolat</li><li>Legnagyobb összefüggő komponens: <b>677</b> fő</li><li>Karközi kapcsolat: <b>192</b> (5,7%)</li><li>Szín: kar · méret: cikkek száma · fekete él: karközi kapcsolat</li></ul><p class='takeaway'>Négy jól elkülönülő tömb, vékony hidakkal.</p></div></div></div></section>
+<section class="slide "><div class="kicker">Makroszint</div><h2>Kari hálózatok alapmutatói</h2><div class="body"><table class="metrics"><thead><tr><th></th><th><span class="fac" style="--c:#2a78d6">PTE</span></th><th><span class="fac" style="--c:#eb6834">SE</span></th><th><span class="fac" style="--c:#1baf7a">SZTE</span></th><th><span class="fac" style="--c:#eda100">DE</span></th></tr></thead><tbody><tr><td>Kutatók</td><td>259</td><td>230</td><td>78</td><td>221</td></tr><tr><td>Kapcsolatok</td><td>1 705</td><td>595</td><td>93</td><td>783</td></tr><tr><td>Sűrűség</td><td>0,051</td><td>0,023</td><td>0,031</td><td>0,032</td></tr><tr><td>Átlagos fokszám</td><td>13,2</td><td>5,2</td><td>2,4</td><td>7,1</td></tr><tr><td>Legnagyobb komponens aránya</td><td>0,93</td><td>0,80</td><td>0,56</td><td>0,86</td></tr><tr><td>Klaszterezettség</td><td>0,56</td><td>0,44</td><td>0,35</td><td>0,52</td></tr><tr><td>Louvain-közösségek</td><td>24</td><td>47</td><td>34</td><td>39</td></tr><tr><td>Modularitás (Q)</td><td>0,60</td><td>0,70</td><td>0,59</td><td>0,59</td></tr></tbody></table><p class='takeaway'>A <span class="fac" style="--c:#2a78d6">PTE</span> hálózata a legösszefüggőbb (93% egy komponensben), a <span class="fac" style="--c:#1baf7a">SZTE</span> a legszétszabdaltabb (56%). A magas modularitás (≈0,6–0,7) mindenhol erős belső csoportokra utal.</p></div></section>
+<section class="slide "><div class="kicker">Modellilleszkedés</div><h2>Skálafüggetlen-e a hálózat?</h2><div class="body"><div class="cols wide-left"><div><img class="fig" src="figures/s/05_fokszameloszlas.png" alt="Fokszámeloszlás és Barabási–Albert összehasonlítás"></div><div class='notes'><ul><li>Hatványfüggvény csak a farokra illeszthető: k ≥ 27, 53 kutató</li><li><b>γ ≈ 3,8</b> (a várt ≈2,5 helyett); azonos méretű BA-modellnél γ ≈ 2,9</li><li>Likelihood-hányados teszt: a log-normális eloszlás sem illeszkedik szignifikánsan jobban (p = 0,282)</li></ul><p class='takeaway'>Kis, intézményileg zárt hálózat: nincsenek „szuperhubok”, a skálafüggetlen modell csak korlátozottan érvényes.</p></div></div></div></section>
+<section class="slide "><div class="kicker">Mezoszint</div><h2>Közösségek karonként (Louvain)</h2><div class="body"><img class="fig" src="figures/l/04_louvain_karonkent.png" alt="Karonkénti hálózatok (legnagyobb komponens) Louvain-közösségekkel"><p class='takeaway'>Modularitás: <span class="fac" style="--c:#2a78d6">PTE</span> 0,60 · <span class="fac" style="--c:#eb6834">SE</span> 0,70 · <span class="fac" style="--c:#1baf7a">SZTE</span> 0,59 · <span class="fac" style="--c:#eda100">DE</span> 0,59. A karokon belül is elkülönülő kutatócsoportok (tanszékek, témák) rajzolódnak ki. Az ábra a karok legnagyobb összefüggő komponensét mutatja, ezért kevesebb a közösség, mint a táblázatban.</p></div></section>
+<section class="slide "><div class="kicker">Mezoszint</div><h2>Átfedő közösségek (CPM, k-klikk perkoláció)</h2><div class="body"><div class="cols wide-left"><div><img class="fig" src="figures/s/06_cpm_kozossegek.png" alt="CPM átfedő közösségek és többes tagság"></div><div class='notes'><ul><li>k = 4: négy fős klikkek láncolata (Palla és mtsai, 2005)</li><li><b>46</b> közösség, 511 kutatót fednek le</li><li><b>74</b> kutató több közösség tagja (mᵢ ≥ 2)</li><li>13 közösségben van több kar kutatója</li><li>A legnagyobb közösség 312 fős</li></ul></div></div></div></section>
+<section class="slide "><div class="kicker">Dinamika</div><h2>Időbeli változás, hároméves ablakok</h2><div class="body"><img class="fig" src="figures/l/07_idobeli_valtozas.png" alt="Hálózati mutatók hároméves mozgóablakban"></div></section>
+<section class="slide "><div class="kicker">1. kérdés</div><h2>Karok közötti társszerzőség</h2><div class="body"><div class="cols"><div><img class="fig" src="figures/s/08_karparok.png" alt="Közös cikkek karpáronként"></div><div><table class="compact"><thead><tr><th>Kutató</th><th></th><th>Kutató</th><th></th><th>Közös cikk</th></tr></thead><tbody><tr><td>Ujváriné Siket Adrienn</td><td><span class="fac" style="--c:#eda100">DE</span></td><td>Zrínyi Miklós</td><td><span class="fac" style="--c:#2a78d6">PTE</span></td><td>13</td></tr><tr><td>Fogarasi-Grenczer Andrea</td><td><span class="fac" style="--c:#eb6834">SE</span></td><td>Rákóczi Ildikó</td><td><span class="fac" style="--c:#eda100">DE</span></td><td>13</td></tr><tr><td>Németh Anikó</td><td><span class="fac" style="--c:#1baf7a">SZTE</span></td><td>Lampek Kinga</td><td><span class="fac" style="--c:#2a78d6">PTE</span></td><td>11</td></tr><tr><td>Deutsch Krisztina</td><td><span class="fac" style="--c:#2a78d6">PTE</span></td><td>Masa Andrea</td><td><span class="fac" style="--c:#1baf7a">SZTE</span></td><td>6</td></tr><tr><td>Pusztafalvi H</td><td><span class="fac" style="--c:#2a78d6">PTE</span></td><td>Dinnyés Katalin Julianna</td><td><span class="fac" style="--c:#1baf7a">SZTE</span></td><td>6</td></tr><tr><td>Zrínyi Miklós</td><td><span class="fac" style="--c:#2a78d6">PTE</span></td><td>Sárváry Attila</td><td><span class="fac" style="--c:#eda100">DE</span></td><td>6</td></tr></tbody></table><p class='takeaway'>Nincs központi kar: a legerősebb pár <span class="fac" style="--c:#2a78d6">PTE</span>–<span class="fac" style="--c:#1baf7a">SZTE</span> (26 közös cikk). Inkább egyéni kapcsolatok, mint intézményi csillag.</p></div></div></div></section>
+<section class="slide "><div class="kicker">2. kérdés</div><h2>Hídemberek (brókerek)</h2><div class="body"><div class="cols"><div><img class="fig" src="figures/s/09_brokerek.png" alt="A legnagyobb közöttiségű szerzők"></div><div><img class="fig" src="figures/s/10_brokerek_halozaton.png" alt="A brókerek helye a közös hálózatban"></div></div><p class='takeaway'>Közöttiségi centralitás (Newman, 2001; Burt-féle szerkezeti lyukak): ők kötik össze a karok és csoportok kutatóit.</p></div></section>
+<section class="slide "><div class="kicker">2. kérdés</div><h2>Mi történik, ha a brókerek kiesnek?</h2><div class="body"><div class="cols wide-left"><div><img class="fig" src="figures/s/11_brokerek_kiesese.png" alt="Brókerek eltávolításának szimulációja"></div><div class='notes'><div class="big">−71%</div><p>karközi kapcsolat tűnik el a 30 legnagyobb közöttiségű kutató (a szerzők ~4%-a) kiesésével; véletlen eltávolításnál csak −7%.</p><p>A legnagyobb komponens 86% → 78%: a karokon belüli hálózatok egyben maradnak, a <b>karok közötti híd</b> törékeny.</p></div></div></div></section>
+<section class="slide "><div class="kicker">4. kérdés</div><h2>Granovetter I: kötéserő és szomszédsági átfedés</h2><div class="body"><img class="fig" src="figures/l/12_atfedes_koteserosseg.png" alt="Szomszédsági átfedés a kötéserő függvényében"><p class='takeaway'>Egyéni nézőpontból az erősebb kötés nagyobb átfedéssel jár (Spearman ρ = 0,74, <small>p < 0,001</small>): a gyenge kötések a saját körön kívülre vezetnek, ahogy Granovetter jósolja. Szimmetrikus mérésnél is pozitív a kapcsolat (ρ = 0,30), a „tudományos paradoxon” itt nem jelenik meg.</p></div></section>
+<section class="slide "><div class="kicker">4. kérdés</div><h2>Granovetter II: gyenge kötések és h-index</h2><div class="body"><div class="cols wide-left"><div><img class="fig" src="figures/s/13_koteserosseg_h_index.png" alt="Átlagos kötéserő és h-index"></div><div><table class="compact"><thead><tr><th>Mutató</th><th>h-index</th><th>cikkszámra kontrollálva</th></tr></thead><tbody><tr><td>Átlagos kötéserő ⟨v⟩</td><td>ρ = −0,62<br><small>p < 0,001</small></td><td>ρ = −0,15<br><small>p < 0,001</small></td></tr><tr><td>Gyenge kötések aránya</td><td>ρ = 0,59<br><small>p < 0,001</small></td><td>ρ = 0,10<br><small>p = 0,007</small></td></tr><tr><td>Karközi kapcsolatok aránya</td><td>ρ = 0,18<br><small>p < 0,001</small></td><td>ρ = 0,01<br><small>p = 0,770</small></td></tr></tbody></table><p class='caption'>Spearman-korreláció, n = 694 kutató.</p><p class='takeaway'>A gyengébb kötésű kutatók h-indexe magasabb. A hatás nagy része a termékenységből fakad, de a cikkszám kiszűrése után is szignifikáns marad. A karközi kapcsolatok önmagukban nem járnak magasabb h-indexszel.</p></div></div></div></section>
+<section class="slide "><div class="kicker">3. kérdés</div><h2>Tudományos minőség karonként</h2><div class="body"><div class="cols"><div><img class="fig" src="figures/s/14_kvartilisek.png" alt="Cikkek folyóirat-kvartilis szerint"></div><div><table class="metrics compact"><thead><tr><th></th><th><span class="fac" style="--c:#2a78d6">PTE</span></th><th><span class="fac" style="--c:#eb6834">SE</span></th><th><span class="fac" style="--c:#1baf7a">SZTE</span></th><th><span class="fac" style="--c:#eda100">DE</span></th></tr></thead><tbody><tr><td>Cikkek</td><td>1 519</td><td>1 128</td><td>310</td><td>1 328</td></tr><tr><td>D1+Q1 arány</td><td>16%</td><td>22%</td><td>15%</td><td>30%</td></tr><tr><td>Kvartilis nélküli lap</td><td>57%</td><td>49%</td><td>72%</td><td>44%</td></tr><tr><td>Átlagos hivatkozás / cikk</td><td>6,5</td><td>7,1</td><td>4,4</td><td>9,5</td></tr><tr><td>Független hivatkozások aránya</td><td>79%</td><td>83%</td><td>74%</td><td>81%</td></tr><tr><td>Tagok átlagos h-indexe</td><td>7,1</td><td>6,5</td><td>3,7</td><td>7,5</td></tr><tr><td>… független hivatkozásokból</td><td>6,2</td><td>5,9</td><td>3,2</td><td>6,6</td></tr></tbody></table><p class='caption'>Impakt faktor nem nyilvános az MTMT-ben; helyette SJR-kvartilis.</p></div></div></div></section>
+<section class="slide "><div class="kicker">3. kérdés</div><h2>Publikálás a „saját” lapban</h2><div class="body"><img class="fig" src="figures/l/15_sajat_folyoirat.png" alt="A leggyakoribb folyóirat részesedése és hivatkozottsága"><p class='takeaway'>Minden karnál a leggyakoribb (jellemzően hazai, kvartilis nélküli) lap cikkei kevesebb hivatkozást kapnak, mint a többi folyóiratban megjelentek. A sok publikáció egy hazai lapban nem jár tudománymetriai haszonnal.</p></div></section>
+<section class="slide "><div class="kicker">3. kérdés</div><h2>Jobb hálózat = jobb tudomány?</h2><div class="body"><img class="fig" src="figures/l/16_halozat_minoseg.png" alt="Hálózati és tudományos mutatók karonként"><p class='takeaway'>A legmagasabb átlagos h-index: <span class="fac" style="--c:#eda100">DE</span>; a legtöbb D1+Q1 cikk: <span class="fac" style="--c:#eda100">DE</span>; a legsűrűbb belső hálózat: <span class="fac" style="--c:#2a78d6">PTE</span>. Négy karból nem lehet statisztikai következtetést levonni; egyéni szinten (Granovetter II) viszont a hálózati pozíció összefügg a teljesítménnyel.</p></div></section>
+<section class="slide "><div class="kicker">Összegzés</div><h2>Következtetések</h2><div class="body"><div class="cards"><div><b>1. Külön világok</b><p>A cikkek 1,9%-a közös; a kapcsolatok 5,7%-a karközi. Nincs csillagstruktúra, a karok önálló modulok.</p></div><div><b>2. Törékeny hidak</b><p>30 bróker kiesése a karközi kapcsolatok 71%-át szünteti meg (véletlenül: 7%).</p></div><div><b>3. Minőség</b><p>A legsűrűbb hálózat (<span class="fac" style="--c:#2a78d6">PTE</span>) nem jár a legjobb mutatókkal (<span class="fac" style="--c:#eda100">DE</span>). A saját lapban publikálás alacsony hivatkozottsággal jár.</p></div><div><b>4. Granovetter</b><p>Igazolható: az erős kötések átfedőbbek, és a gyengébb kötésű kutatók h-indexe magasabb (cikkszámra kontrollálva is, ρ = −0,15).</p></div></div></div></section>
+<section class="slide "><div class="kicker">Összegzés</div><h2>Korlátok és további lépések</h2><div class="body"><div class="cols"><div class="notes"><b>Korlátok</b><ul><li>Csak a négy kar kutatói: a külső társszerzők (más karok, klinikák, külföld) kimaradnak, így a „gyenge kötések” egy része láthatatlan</li><li>A h-index a teljes pályát fedi, a hálózat csak 2011–2025-öt</li><li>Impakt faktor nem érhető el nyilvánosan; SJR-kvartilis helyette</li><li>Kari szintű összevetés: n = 4</li><li>Keresztmetszeti korreláció, nem ok-okozat</li></ul></div><div class='notes'><b>További lépések</b><ul><li>Külső társszerzők bevonása (teljes ego-hálózatok)</li><li>Időben eltolt elemzés: a mai kötések → későbbi h-index</li><li>Regresszió több kontrollal (pályakor, tudományterület)</li><li>CPM k érzékenységvizsgálata</li></ul></div></div></div></section>
+</div>
+<div class="counter"><span id="n">1</span> / 22</div>
+<div class="hint">← → / kattintás · F: teljes képernyő · nyomtatás: PDF</div>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 720) * 0.96;
+  slides.forEach(el => el.style.transform = `scale(${s})`);
+}
+function show(k) {
+  i = Math.max(0, Math.min(slides.length - 1, k));
+  slides.forEach((el, j) => el.classList.toggle('active', j === i));
+  document.getElementById('n').textContent = i + 1;
+  history.replaceState(null, '', '#' + (i + 1));
+}
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) show(i + 1);
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1);
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.();
+});
+addEventListener('click', e => show(e.clientX > innerWidth / 3 ? i + 1 : i - 1));
+addEventListener('resize', fit);
+fit(); show(i);
+setTimeout(() => document.querySelector('.hint').classList.add('gone'), 4000);
+</script>
+</body>
+</html>

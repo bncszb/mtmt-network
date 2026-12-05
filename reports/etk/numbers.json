@@ -1,0 +1,465 @@
+{
+ "period": "2011–2025",
+ "funnel": [
+  {
+   "label": "Folyóiratcikk az MTMT-ben",
+   "papers": 7976,
+   "people": 4271
+  },
+  {
+   "label": "Csak tudományos cikk (absztrakt nélkül)",
+   "papers": 4204,
+   "people": 3617
+  },
+  {
+   "label": "Legfeljebb 50 szerző (nem szűr ki semmit)",
+   "papers": 4204,
+   "people": 3617
+  },
+  {
+   "label": "Kari oktató-kutatók (MTMT-azonosítóval)",
+   "papers": 4204,
+   "people": 788
+  }
+ ],
+ "members": 788,
+ "in_network": 694,
+ "links": 3368,
+ "largest": 677,
+ "affiliation": {
+  "multi": 4,
+  "multi_share": 0.005076142131979695,
+  "rows_multi": 2
+ },
+ "shared_articles": 78,
+ "articles": 4204,
+ "cross_links": 192,
+ "faculty_table": {
+  "PTE": {
+   "people": 259.0,
+   "links": 1705.0,
+   "density": 0.05103109754272545,
+   "avg_degree": 13.166023166023166,
+   "largest_share": 0.9343629343629344,
+   "clustering": 0.5585174876007196,
+   "communities": 24.0,
+   "modularity": 0.6036803937138775
+  },
+  "SE": {
+   "people": 230.0,
+   "links": 595.0,
+   "density": 0.022593506740079743,
+   "avg_degree": 5.173913043478261,
+   "largest_share": 0.8043478260869565,
+   "clustering": 0.4403945142686942,
+   "communities": 47.0,
+   "modularity": 0.697906798128427
+  },
+  "SZTE": {
+   "people": 78.0,
+   "links": 93.0,
+   "density": 0.030969030969030968,
+   "avg_degree": 2.3846153846153846,
+   "largest_share": 0.5641025641025641,
+   "clustering": 0.35315347046116274,
+   "communities": 34.0,
+   "modularity": 0.5944585343528918
+  },
+  "DE": {
+   "people": 221.0,
+   "links": 783.0,
+   "density": 0.03220896750308515,
+   "avg_degree": 7.085972850678733,
+   "largest_share": 0.8642533936651584,
+   "clustering": 0.5218392561802446,
+   "communities": 39.0,
+   "modularity": 0.5934316577887438
+  }
+ },
+ "shared_matrix": {
+  "PTE": {
+   "PTE": 0,
+   "SE": 9,
+   "SZTE": 26,
+   "DE": 18
+  },
+  "SE": {
+   "PTE": 9,
+   "SE": 0,
+   "SZTE": 8,
+   "DE": 21
+  },
+  "SZTE": {
+   "PTE": 26,
+   "SE": 8,
+   "SZTE": 0,
+   "DE": 3
+  },
+  "DE": {
+   "PTE": 18,
+   "SE": 21,
+   "SZTE": 3,
+   "DE": 0
+  }
+ },
+ "degree_fit": {
+  "gamma": 3.809205374122534,
+  "k_min": 27,
+  "tail": 53,
+  "ks": 0.05660377358490566,
+  "ba_gamma": 2.8592797293711083,
+  "lognormal_better": false,
+  "ratio_p": 0.28183791762245447
+ },
+ "cpm": {
+  "k": 4,
+  "communities": 46,
+  "covered": 511,
+  "overlapping": 74,
+  "mixed": 13,
+  "sizes": [
+   312,
+   32,
+   28,
+   17,
+   16,
+   10,
+   8,
+   7,
+   7,
+   7
+  ]
+ },
+ "brokers": [
+  {
+   "name": "Nagy Attila Csaba",
+   "faculty": "DE",
+   "betweenness": 0.07822840630126847,
+   "degree": 61,
+   "other_faculty_links": 4
+  },
+  {
+   "name": "Mák Erzsébet",
+   "faculty": "SE",
+   "betweenness": 0.07040932878149819,
+   "degree": 36,
+   "other_faculty_links": 10
+  },
+  {
+   "name": "Balogh Zoltán",
+   "faculty": "SE",
+   "betweenness": 0.06202334656644086,
+   "degree": 32,
+   "other_faculty_links": 8
+  },
+  {
+   "name": "Sándor János",
+   "faculty": "DE",
+   "betweenness": 0.06183554582397517,
+   "degree": 55,
+   "other_faculty_links": 9
+  },
+  {
+   "name": "Szőllősi Gergő József",
+   "faculty": "DE",
+   "betweenness": 0.059432337535557316,
+   "degree": 37,
+   "other_faculty_links": 6
+  },
+  {
+   "name": "Takács Péter",
+   "faculty": "DE",
+   "betweenness": 0.05857821614678177,
+   "degree": 42,
+   "other_faculty_links": 4
+  },
+  {
+   "name": "Takács Johanna",
+   "faculty": "SE",
+   "betweenness": 0.04879494841092082,
+   "degree": 37,
+   "other_faculty_links": 2
+  },
+  {
+   "name": "Betlehem J",
+   "faculty": "PTE",
+   "betweenness": 0.04833595420924107,
+   "degree": 86,
+   "other_faculty_links": 3
+  },
+  {
+   "name": "Ács Pongrác",
+   "faculty": "PTE",
+   "betweenness": 0.0448463647780117,
+   "degree": 70,
+   "other_faculty_links": 3
+  },
+  {
+   "name": "Pakai Annamária",
+   "faculty": "PTE",
+   "betweenness": 0.040911813629986624,
+   "degree": 64,
+   "other_faculty_links": 3
+  }
+ ],
+ "removal_30": {
+  "targeted_cross": 0.2916666666666667,
+  "random_cross": 0.93125,
+  "targeted_largest": 0.7753807106598984,
+  "random_largest": 0.8205583756345177,
+  "start_largest": 0.8591370558375635
+ },
+ "tie_correlations": {
+  "Q_v": {
+   "rho": 0.7399549609407958,
+   "p": 0.0,
+   "n": 6652
+  },
+  "O_w": {
+   "rho": 0.2956054203093198,
+   "p": 1.1151115114716473e-135,
+   "n": 6724
+  },
+  "O_newman": {
+   "rho": 0.11620004533498808,
+   "p": 1.1886757955356993e-21,
+   "n": 6724
+  }
+ },
+ "success": {
+  "v~h_index": {
+   "raw": {
+    "rho": -0.6183743414720433,
+    "p": 1.8940889146352746e-74,
+    "n": 694
+   },
+   "partial_papers": {
+    "rho": -0.15165540494192054,
+    "p": 6.040755094693363e-05,
+    "n": 694
+   }
+  },
+  "v~citations_independent": {
+   "raw": {
+    "rho": -0.6004235482656958,
+    "p": 3.3190718535468055e-69,
+    "n": 694
+   },
+   "partial_papers": {
+    "rho": -0.17111490729643605,
+    "p": 5.81023471524231e-06,
+    "n": 694
+   }
+  },
+  "weak_share~h_index": {
+   "raw": {
+    "rho": 0.5936220596825559,
+    "p": 2.6437833596158302e-67,
+    "n": 694
+   },
+   "partial_papers": {
+    "rho": 0.10306624947571796,
+    "p": 0.006577505857277173,
+    "n": 694
+   }
+  },
+  "weak_share~citations_independent": {
+   "raw": {
+    "rho": 0.5636383352214562,
+    "p": 1.9385586517635614e-59,
+    "n": 694
+   },
+   "partial_papers": {
+    "rho": 0.09207403993601121,
+    "p": 0.015250678617370065,
+    "n": 694
+   }
+  },
+  "cross_share~h_index": {
+   "raw": {
+    "rho": 0.1831431536330568,
+    "p": 1.1909124901185316e-06,
+    "n": 694
+   },
+   "partial_papers": {
+    "rho": 0.011103347987098956,
+    "p": 0.7702965780457482,
+    "n": 694
+   }
+  },
+  "cross_share~citations_independent": {
+   "raw": {
+    "rho": 0.15260384247267894,
+    "p": 5.423238537019445e-05,
+    "n": 694
+   },
+   "partial_papers": {
+    "rho": -0.018207856979117625,
+    "p": 0.6320520151437694,
+    "n": 694
+   }
+  },
+  "Q~h_index": {
+   "raw": {
+    "rho": -0.5131142289859099,
+    "p": 2.8606210240214026e-42,
+    "n": 610
+   },
+   "partial_papers": {
+    "rho": -0.09648477123891554,
+    "p": 0.017140790842930482,
+    "n": 610
+   }
+  },
+  "Q~citations_independent": {
+   "raw": {
+    "rho": -0.5004928141628174,
+    "p": 5.496771840541451e-40,
+    "n": 610
+   },
+   "partial_papers": {
+    "rho": -0.10987907746896591,
+    "p": 0.006598094859169252,
+    "n": 610
+   }
+  }
+ },
+ "quality": {
+  "PTE": {
+   "articles": 1519.0,
+   "q1_share": 0.16326530612244897,
+   "no_quartile_share": 0.56550362080316,
+   "citations_median": 1.0,
+   "citations_mean": 6.493745885450955,
+   "independent_share": 0.7915652879156528,
+   "h_median": 5.0,
+   "h_mean": 7.081081081081081,
+   "h_indep_mean": 6.2084942084942085,
+   "largest_share": 0.9343629343629344,
+   "avg_degree": 13.166023166023166,
+   "cross_link_share": 0.0718562874251497
+  },
+  "SE": {
+   "articles": 1128.0,
+   "q1_share": 0.2154255319148936,
+   "no_quartile_share": 0.4858156028368794,
+   "citations_median": 1.0,
+   "citations_mean": 7.092198581560283,
+   "independent_share": 0.830375,
+   "h_median": 3.0,
+   "h_mean": 6.534782608695652,
+   "h_indep_mean": 5.930434782608696,
+   "largest_share": 0.8043478260869565,
+   "avg_degree": 5.173913043478261,
+   "cross_link_share": 0.15242165242165243
+  },
+  "SZTE": {
+   "articles": 310.0,
+   "q1_share": 0.14516129032258066,
+   "no_quartile_share": 0.7161290322580646,
+   "citations_median": 1.0,
+   "citations_mean": 4.374193548387097,
+   "independent_share": 0.7396755162241888,
+   "h_median": 2.0,
+   "h_mean": 3.730769230769231,
+   "h_indep_mean": 3.230769230769231,
+   "largest_share": 0.5641025641025641,
+   "avg_degree": 2.3846153846153846,
+   "cross_link_share": 0.34965034965034963
+  },
+  "DE": {
+   "articles": 1328.0,
+   "q1_share": 0.29668674698795183,
+   "no_quartile_share": 0.4375,
+   "citations_median": 3.0,
+   "citations_mean": 9.549698795180722,
+   "independent_share": 0.8061031383062608,
+   "h_median": 5.0,
+   "h_mean": 7.475113122171946,
+   "h_indep_mean": 6.606334841628959,
+   "largest_share": 0.8642533936651584,
+   "avg_degree": 7.085972850678733,
+   "cross_link_share": 0.1082004555808656
+  }
+ },
+ "quartiles": {
+  "D1": {
+   "PTE": 0.042791310072416065,
+   "SE": 0.08156028368794327,
+   "SZTE": 0.05161290322580645,
+   "DE": 0.10993975903614457
+  },
+  "Q1": {
+   "PTE": 0.12047399605003292,
+   "SE": 0.13386524822695037,
+   "SZTE": 0.0935483870967742,
+   "DE": 0.18674698795180722
+  },
+  "Q2": {
+   "PTE": 0.1152073732718894,
+   "SE": 0.10726950354609929,
+   "SZTE": 0.054838709677419356,
+   "DE": 0.13403614457831325
+  },
+  "Q3": {
+   "PTE": 0.06583278472679395,
+   "SE": 0.08776595744680851,
+   "SZTE": 0.03225806451612903,
+   "DE": 0.06551204819277108
+  },
+  "Q4": {
+   "PTE": 0.0901909150757077,
+   "SE": 0.10372340425531915,
+   "SZTE": 0.05161290322580645,
+   "DE": 0.06626506024096386
+  },
+  "nincs": {
+   "PTE": 0.56550362080316,
+   "SE": 0.4858156028368794,
+   "SZTE": 0.7161290322580646,
+   "DE": 0.4375
+  }
+ },
+ "journals": [
+  {
+   "faculty": "PTE",
+   "journal": "Egészség-Akadémia",
+   "share": 0.1152073732718894,
+   "articles": 175,
+   "quartile": "nincs",
+   "cites_in": 0.5657142857142857,
+   "cites_out": 7.265625,
+   "top3_share": 0.22580645161290322
+  },
+  {
+   "faculty": "SE",
+   "journal": "Nővér",
+   "share": 0.06560283687943262,
+   "articles": 74,
+   "quartile": "nincs",
+   "cites_in": 0.36486486486486486,
+   "cites_out": 7.564516129032258,
+   "top3_share": 0.17464539007092197
+  },
+  {
+   "faculty": "SZTE",
+   "journal": "Nővér",
+   "share": 0.16774193548387098,
+   "articles": 52,
+   "quartile": "nincs",
+   "cites_in": 2.3846153846153846,
+   "cites_out": 4.775193798449612,
+   "top3_share": 0.27741935483870966
+  },
+  {
+   "faculty": "DE",
+   "journal": "Acta Medicinae Et Sociologica",
+   "share": 0.08960843373493976,
+   "articles": 119,
+   "quartile": "nincs",
+   "cites_in": 4.932773109243698,
+   "cites_out": 10.00413564929694,
+   "top3_share": 0.14834337349397592
+  }
+ ]
+}
