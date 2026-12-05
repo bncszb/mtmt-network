@@ -17,11 +17,17 @@ from dataclasses import asdict
 from functools import partial
 from pathlib import Path
 
+import matplotlib as mpl
 import networkx as nx
 import pandas as pd
+import segno
 
 from mtmt_network.etk import analysis as A
 from mtmt_network.etk import plots as P
+
+REPO = "bncszb/mtmt-network"
+NOTEBOOK_URL = f"https://colab.research.google.com/github/{REPO}/blob/main/notebooks/etk_deck.ipynb"
+"""The notebook that follows the deck step by step."""
 
 FACULTY_NAMES = {
     "PTE": "Pécsi Tudományegyetem, Egészségtudományi Kar",
@@ -262,6 +268,22 @@ def _fig(name: str, alt: str | None = None, size: str = "l") -> str:
     )
 
 
+def _notebook_box() -> str:
+    """QR code and link of the follow-along notebook."""
+    qr = segno.make(NOTEBOOK_URL, error="m").svg_inline(
+        dark="#1d1d1f", border=1, omitsize=True
+    )
+    return (
+        '<a class="notebook" href="'
+        + esc(NOTEBOOK_URL)
+        + '" target="_blank">'
+        + qr
+        + "<span><b>Kövesd a notebookban</b><br>Ugyanezek a lépések és ábrák, "
+        "Google Colabban futtatható<br><small>notebooks/etk_deck.ipynb</small></span>"
+        "</a>"
+    )
+
+
 def _slide(title: str, body: str, *, kicker: str = "", cls: str = "") -> str:
     k = f'<div class="kicker">{esc(kicker)}</div>' if kicker else ""
     return (
@@ -331,7 +353,8 @@ def _deck(
         "hálózatelmélet kontextusában</p>"
         f"<p class='meta'>PTE · SE · SZTE · DE — tudományos folyóiratcikkek, {period}<br>"
         "Adatforrás: Magyar Tudományos Művek Tára (MTMT2)</p>"
-        "</section>"
+        + _notebook_box()
+        + "</section>"
     )
 
     # 2. Questions
@@ -817,11 +840,16 @@ td small { color: var(--muted); }
 .cards > div { background: var(--bg); border-radius: 8px; padding: 18px 22px; }
 .cards b { font-size: 21px; }
 .cards p { margin: 8px 0 0; font-size: 18px; }
-.title { justify-content: center; padding: 80px 90px; }
+.title { justify-content: flex-start; padding: 90px 90px; }
 .title h1 { font-size: 52px; line-height: 1.1; margin: 28px 0 16px; letter-spacing: -.02em; }
 .title .sub { font-size: 24px; color: var(--muted); margin: 0 0 40px; max-width: 900px; }
 .title .meta { font-size: 18px; color: var(--muted); margin: 0; }
 .stripe { display: flex; gap: 6px; }
+.title { position: relative; }
+.notebook { position: absolute; right: 70px; bottom: 50px; display: flex; align-items: center; gap: 18px;
+  text-decoration: none; color: var(--ink); background: var(--bg); border-radius: 10px; padding: 14px 20px 14px 14px; font-size: 16px; line-height: 1.45; }
+.notebook svg { width: 150px; height: 150px; background: #fff; border-radius: 6px; }
+.notebook small { color: var(--muted); }
 .stripe i { display: block; width: 64px; height: 8px; border-radius: 4px; }
 .counter { position: fixed; right: 18px; bottom: 12px; color: #aaa; font: 13px system-ui; }
 .hint { position: fixed; left: 18px; bottom: 12px; color: #777; font: 13px system-ui; transition: opacity .6s; }
@@ -872,6 +900,7 @@ setTimeout(() => document.querySelector('.hint').classList.add('gone'), 4000);
 
 
 def main() -> None:
+    mpl.use("Agg")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--authorships", type=Path, default=Path("out/etk_authorships.csv")

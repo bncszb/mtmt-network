@@ -16,4 +16,5 @@ wheels/
 /.idea
 /out/*
 !out/etk_authorships.csv
+!out/etk_authors.csv
 /.DS_Store

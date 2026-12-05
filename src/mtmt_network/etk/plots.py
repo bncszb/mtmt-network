@@ -28,8 +28,6 @@ from mtmt_network.etk.analysis import (
     PowerLawFit,
 )
 
-mpl.use("Agg")
-
 COLORS = {"PTE": "#2a78d6", "SE": "#eb6834", "SZTE": "#1baf7a", "DE": "#eda100"}
 INK = "#1d1d1f"
 MUTED = "#6e6e73"
@@ -92,6 +90,15 @@ def _style(scale: float) -> dict[str, Any]:
         "figure.facecolor": "white",
         "savefig.facecolor": "white",
     }
+
+
+def show(draw: Draw, size: str = "m") -> None:
+    """Draw a figure inline (Jupyter) at one of the export sizes."""
+    scale = SCALES[size]
+    with mpl.rc_context(_style(scale)):  # ty: ignore[invalid-argument-type]
+        fig = plt.figure(figsize=SIZES[size], layout="constrained")
+        draw(fig, scale)
+        plt.show()
 
 
 def export(name: str, draw: Draw, out_dir: Path) -> list[Path]:

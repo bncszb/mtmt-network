@@ -64,7 +64,8 @@ def _lists(group: str, faculty: str) -> bool:
     return faculty in group.split(";")
 
 
-def load(authorships: Path, authors: Path) -> Data:
+def load(authorships: Path | str, authors: Path | str) -> Data:
+    """Read the two CSVs (paths or URLs) and prepare the data."""
     df = pd.read_csv(authorships, dtype={"author_mtid": "Int64"})
     df["group"] = df["group"].fillna("")
     df = df[df["year"].between(YEAR_FROM, YEAR_TO)]

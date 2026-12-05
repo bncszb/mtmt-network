@@ -141,6 +141,10 @@ uv run python -m mtmt_network.etk.report     # ~45 s -> reports/etk/
 * `reports/etk/figures/{s,m,l}/*.png`: every figure in three 16:9 sizes (1280×720, 1920×1080,
   2666×1500 px) with text scaled for each; `figures/README.md` lists them
 * `reports/etk/numbers.json`: every number quoted on the slides
+* `notebooks/etk_deck.ipynb`: follows the deck slide by slide with the same package
+  functions (installs this repo with pip on Colab; the title slide links to it with a QR code).
+  Regenerate its outputs with
+  `uv run jupyter nbconvert --to notebook --execute --inplace notebooks/etk_deck.ipynb`
 
 `analysis.py` holds the notebook's steps plus degree distribution fit, CPM communities, broker
 removal, tie strength / neighbourhood overlap (Fronczak et al. 2021) against the h-index, and

@@ -1,0 +1,902 @@
+author_mtid,name,faculty,h_index,h_index_independent,articles,article_citations,article_citations_independent,scientific_publications,scientific_citations,scientific_citations_independent,publications,citations,citations_independent
+122,"Gáborján Anita (Fül- orr gégészet, audiológia, farmakológia)",SE,11,8,41,251,192,120,254,192,237,382,282
+1131057,"Ádány Róza (Népegészségügy, genetikai epidemiológia)",DE,47,39,357,8774,6778,511,9046,6923,556,9257,7107
+1222234,"Kovács L. Gábor (Endokrinológia, laboratóriumi diagnosztika)",PTE,47,40,279,7134,5784,627,7607,6076,680,7702,6165
+10000473,Vermes István (Diagnosztika),PTE,50,47,205,12047,11470,435,12196,11606,441,12211,11621
+10000801,"Balázs Margit (daganatos betegségek, genomika)",DE,30,26,120,3091,2395,134,3094,2395,136,3132,2424
+10001481,"Jeges Sára (Biostatisztika, egészségtudomány)",PTE,21,18,117,1804,1563,186,1820,1572,260,1912,1658
+10001527,"Vicsi Klára (Beszédakusztika, beszédtechnológia)",SE,19,17,41,345,295,166,1015,855,198,1187,1023
+10001786,Kriszbacher Ilona Ildikó (Egészségtudomány),PTE,14,12,56,598,515,223,696,584,241,723,606
+10001833,Fónai Mihály Ferenc (Oktatásszociológia),DE,15,12,72,444,317,233,977,727,262,1332,1056
+10001849,Bódis József (Szülészet és nőgyógyászat),PTE,30,26,317,3283,2775,599,3452,2888,671,3887,3232
+10001850,Sulyok Endre (Gyermekgyógyászat),PTE,31,30,246,3645,3186,380,3707,3245,412,3738,3274
+10002221,Koller Ákos (Szív és vérkeringés),SE,71,62,292,15504,12463,755,17976,14725,835,18089,14823
+10002229,Márton Ildikó (Sztomatológia),DE,23,22,89,1587,1448,125,1593,1454,150,1667,1507
+10002264,Rurik Imre (Orvostudomány),DE,18,16,171,1364,1031,263,1419,1052,306,2021,1514
+10002643,Láczay Magdolna (Új- és legújabbkori magyar történelem),DE,7,6,53,52,35,206,200,162,236,244,201
+10002730,Molnár Péter (Magatartástudományok),DE,13,12,81,595,505,166,756,650,211,914,798
+10002834,"Ács Pongrác (Sport- és egészség-gazdaságtan, sport- és egészségtudományi kutatások módszertana, népegészségtan)",PTE,22,19,217,1906,1502,641,2133,1672,710,2407,1910
+10002870,"Kassainé Jáger Edit (Kísérletes növénybiológia, növénykórtan)",SE,5,4,7,92,66,22,97,71,33,110,82
+10002876,"Radnai Balázs (sürgősségi ellátás, oxyológia, döntéselmélet)",PTE,10,8,32,329,196,146,365,208,193,375,211
+10003068,"Ludescher Gabriella (közgazdaság, szociológia)",DE,3,2,14,4,2,41,28,24,42,30,25
+10003332,Kakuk Péter (filozófia),DE,6,5,32,155,143,42,155,143,43,161,148
+10003345,Rigó János (Szülészet-nőgyógyászat),SE,46,43,410,7532,6726,746,7731,6860,820,8537,7589
+10003548,"Kálmán Bernadette (Idegtudományok, genetika)",PTE,32,29,121,3029,2706,205,3055,2729,254,3067,2739
+10004529,Szamosi Tamás (Gyermekgyógyászat),SE,8,8,56,605,527,111,609,528,134,612,530
+10004714,"Varga Péter (Szülészet és nőgyógyászat, reprodukció immunológia)",PTE,17,17,55,1121,867,95,1178,920,99,1189,931
+10004801,Semsei Imre (Gerontológia és immunológia),DE,14,13,69,998,785,116,1079,847,139,1107,874
+10004870,Géher Pál (Reumatológia),SE,29,28,136,4771,3728,278,5982,4633,339,6301,4895
+10004877,"Ilyés István (Gyermekendokrinológia, általános orvoslás)",DE,8,8,240,327,253,341,347,269,387,353,274
+10005184,Horváth Boldizsár (Szülészet és nőgyógyászat),PTE,9,9,109,299,286,160,299,286,172,304,291
+10005623,Tamás Péter (Szülészet és nőgyógyászat),PTE,12,11,54,464,376,103,498,392,109,512,403
+10006421,"Helembai Kornélia (Egészségtudomány, pszichológia)",SZTE,4,3,27,35,29,111,42,30,170,47,34
+10006605,Somogyvári Zsolt (Gyermekgyógyászat),SE,9,7,51,185,140,118,188,141,140,205,155
+10006835,Gondos Tibor (Aneszteziológia),SE,12,11,81,520,464,128,522,465,142,772,701
+10007214,"Döbrönte Zoltán (Belgyógyászat, gasztroenterológia)",PTE,8,8,144,562,535,342,566,537,366,572,543
+10007259,Harmat György (Gyermekgyógyászat),SE,14,14,65,1912,1413,149,1938,1433,211,2123,1551
+10007467,Szabolcs István (Endokrinológia),SE,18,18,127,1371,1297,370,1383,1305,392,2591,2423
+10007820,"Nyárády József (Balesetsebészet, kézsebészet, mikrosebészet, mikroérsebészet)",PTE,12,11,88,405,342,187,429,360,228,446,376
+10007912,Duró Annamária (Szociálgeográfia-településföldrajz),SZTE,2,2,12,7,7,53,23,23,75,35,35
+10008268,Rácz József (Társadalomlélektan),SE,19,17,215,1436,1134,509,1677,1341,725,2238,1831
+10008280,Biró György (Táplálkozástan),SE,8,8,88,738,691,138,742,691,151,745,694
+10008400,Hajnal Béla (Regionális fejlesztés),DE,2,2,17,32,28,49,32,28,60,43,39
+10008711,"Kelemen János (Spektroszkópia, GF AAS)",PTE,3,3,9,49,48,46,50,49,69,52,51
+10008759,Hollós Sándor (Neveléstan: nevelés - és oktatáselmélet),SE,3,3,19,36,29,38,36,29,56,44,36
+10008784,Bugán Antal (Pszichológia),DE,10,9,72,335,306,140,403,367,151,533,495
+10008849,Cholnoky Péter (Gyermekgyógyászat),PTE,2,2,44,80,79,51,80,79,54,80,79
+10008870,"Tóth Miklós (kardiológia, sportorvostan)",PTE,35,29,156,4922,4190,420,5129,4325,434,5252,4439
+10009249,"Rétsági Erzsébet (Sportpedagógia, tantárgypedagógia)",PTE,6,6,21,104,93,108,176,144,182,320,276
+10009400,Cseri Julianna (Izomélettan),DE,9,7,24,186,109,35,190,111,40,214,131
+10009456,Repa Imre (Radiológia),PTE,25,24,253,2372,1937,869,2515,2010,890,2686,2135
+10009464,"Krajcsi Péter (Transzporter esszék, génterápia, apoptózis)",SE,34,31,95,3571,2982,139,3578,2988,145,3596,3006
+10009540,"Buzás Norbert (Egészségügyi menedzsment, innováció menedzsment)",SZTE,23,20,67,1420,1053,211,1624,1224,256,2102,1684
+10009641,Nagy Zoltán Zsolt (Szemészet),SE,39,35,574,6849,5948,796,6883,5969,1533,7072,6114
+10010087,"Végh Mihály (Szemészet, kontaktológia)",SE,5,5,49,92,80,206,93,80,282,210,172
+10010129,Tamás László (Fül-orr-gégészet),SE,19,18,144,1485,1316,258,1502,1330,371,1589,1400
+10010173,Nyakas Csaba (Molekuláris neurobiológia),SE,49,45,217,7993,6942,459,8221,7119,492,8515,7389
+10010245,Andrejkovics Mónika (Klinikai pszichológia),DE,5,5,18,130,121,31,133,124,31,141,130
+10010428,Bednárikné Dörnyei Gabriella (Érfiziológia),SE,18,13,46,859,650,118,883,661,180,895,672
+10010457,Bogner Péter (Radiológia),PTE,23,21,140,1910,1595,348,1961,1622,426,2013,1662
+10010651,"Réthy Lajos Attila (Gyermekgyógyászat, immunológia-allergológia, orvosi genetika)",SE,7,7,49,243,218,127,276,239,147,283,246
+10010674,"Hegyi Gabriella (Rehabilitáció, biostimuláció, orvostudomány)",PTE,14,13,55,940,841,200,1057,932,265,1149,1013
+10010751,"Szelényi Zoltán (Kórélettan, hőszabályozás)",PTE,21,16,70,1191,871,105,1205,877,109,1579,1239
+10011234,Kárpáti István (Nephrológia),DE,11,9,53,436,350,200,436,350,207,444,355
+10011711,"Hüse Lajos (Humánbiológia, szociológia)",DE,9,6,55,190,111,178,350,196,206,411,244
+10011868,Ködmön József (Kriptográfia),DE,3,2,13,28,15,26,30,16,30,55,31
+10012224,"Pintér Olivérné Jármay Katalin (Pathológia, belgyógyászat)",SZTE,19,17,36,961,780,117,964,783,120,1034,832
+10012396,Nagy Lajos (Kardiológia),PTE,6,6,32,89,55,41,89,55,43,91,57
+10012417,Hegyesi Hargita (Molekuláris onkológia),SE,22,19,61,11480,9119,114,11526,9144,132,15878,12344
+10012527,Harisi Revekka (Onkológia),SE,9,9,22,269,240,123,276,242,270,282,248
+10012545,Nagy Beáta Erika (Klinikai gyermekpszichológia),DE,10,9,71,253,202,202,290,234,212,426,367
+10012733,Hadjiev Janaki (Sugárterápia),PTE,11,9,48,274,203,295,305,223,304,1123,835
+10012757,Sándor János (Népegészségtan),DE,31,28,212,3601,2882,331,3709,2922,384,7635,5607
+10012941,"Sipos László (Szociálpedagógia, jogtudományok)",DE,2,0,15,3,0,55,11,0,82,14,1
+10013075,"Árnyas Ervin Mihály (Populációökológia, viselkedésökológia)",DE,8,7,14,208,170,31,226,184,33,251,207
+10013119,Salamonné Toldy Erzsébet (Klinikai kémia),PTE,13,13,76,446,414,300,492,438,353,500,446
+10013120,Pálfiné Szabó Ilona (Viselkedés tudományok),PTE,4,4,13,64,56,22,66,58,28,79,66
+10013121,Lampek Kinga (Viselkedéstudományok),PTE,11,8,57,356,263,145,397,286,252,516,387
+10013122,Kránicz János (Ortopédia),PTE,14,11,93,504,395,164,535,416,195,551,429
+10013123,Figler Mária (Gasztroenterológia),PTE,20,16,130,1050,859,574,1177,896,664,1275,972
+10013125,Betlehem József (Egészségtudomány),PTE,23,20,213,2065,1588,709,2322,1737,819,2491,1871
+10013272,Boncz Imre (Egészség-gazdaságtan),PTE,30,24,301,3134,2139,1734,3782,2556,1891,4005,2744
+10013349,Oláh András (Egészségtudomány),PTE,21,17,104,1448,1029,411,1527,1069,510,1692,1199
+10013378,Horkai Anita (Nevelésszociológia),SE,2,2,11,12,9,28,16,12,36,19,14
+10013389,Pörzse Gábor Ferenc (Innovációmenedzsment),SE,10,9,34,175,135,87,270,223,95,340,278
+10013400,Sélleyné Gyuró Monika (Alkalmazott nyelvészet),PTE,8,6,35,141,100,135,162,109,151,166,112
+10013401,Szabó Attila Péter (Hidrobiológia),DE,4,3,23,27,27,47,39,35,58,46,41
+10013441,Eördegh Gabriella (idegtudomány),SZTE,11,9,42,511,315,120,511,315,124,545,340
+10013683,Kiss János (pszichológia),DE,6,4,11,42,28,84,123,78,93,152,101
+10013892,Szarka Krisztina Zsuzsanna (Orvosi virológia),DE,17,15,47,995,883,72,996,884,83,1009,895
+10013914,Fábián Gergely (Szociológia),DE,10,8,51,274,184,141,408,288,150,534,397
+10013918,Kósa Karolina (Egészségtudomány),DE,22,18,90,1403,1118,145,1507,1160,163,1613,1258
+10013931,"Lelbach Ádám Antal (Belgyógyászat, gasztroenterológia)",SE,7,7,17,286,268,48,291,268,134,313,290
+10014633,"Nagy Terézia (Szociológia, néprajz)",SZTE,3,3,20,24,21,61,38,30,66,48,39
+10014744,Benedek Csilla (Élelmiszerkémia),SE,13,12,35,460,436,81,467,441,84,489,462
+10014851,Bánfalvi Attila (Filozófia),DE,4,4,84,88,84,120,110,106,131,114,110
+10015176,Kovács Árpád (Sugárterápia),PTE,18,17,70,1000,868,285,1047,898,305,1090,926
+10015197,Horváth Zoltán (Egészségügy),PTE,4,3,9,54,26,26,66,34,30,67,34
+10015199,Németh Anikó (Egészségtudomány),SZTE,8,6,78,245,137,170,271,150,193,338,213
+10015210,Marton-Simora József (Betegápolás),PTE,7,5,20,141,92,77,153,95,91,161,99
+10015236,Kovács Péter (Klinikai fizika),PTE,3,2,18,74,61,84,78,63,86,86,68
+10015280,Ujváriné Siket Adrienn (Ápolás),DE,12,9,40,308,254,154,371,279,182,404,304
+10015310,Prémusz Viktória (Egészségszociológia),PTE,21,19,119,1375,1159,276,1449,1216,321,1510,1269
+10015409,Pék Győző (Pszichológia),DE,6,5,24,204,179,59,224,188,70,249,205
+10015605,"Endrei Dóra (Egészség-gazdaságtan, belgyógyászat)",PTE,15,11,88,1072,728,524,1224,826,601,1264,859
+10015606,Kertész Bernadett (Ortopédia),SE,2,1,5,8,5,10,8,5,12,8,5
+10015731,Gál Nikolett (Egészségtudományok),PTE,3,2,4,9,5,13,15,10,42,21,14
+10015735,Varga Levente (Marketing),DE,2,2,3,0,0,50,16,12,59,16,12
+10016037,Pótó Zsuzsanna (Biostatisztika),PTE,6,6,26,91,71,84,117,93,114,155,120
+10016222,Karamánné Pakai Annamária (egészségtudomány),PTE,15,12,133,881,609,563,980,655,643,1114,749
+10016225,Deutsch Krisztina,PTE,10,8,56,407,314,198,452,338,218,482,354
+10016227,Bödecs Tamás,PTE,10,9,22,325,305,28,325,305,31,330,310
+10016231,Császár Judit (Egészségtudomány),PTE,2,2,3,50,28,5,50,28,5,55,33
+10016232,"Hock Márta (Fizioterápia, sporttudomány)",PTE,12,11,77,560,476,192,623,526,239,646,544
+10016233,"Járomi Melinda (gyógytorna, humánkineziológia)",PTE,11,10,63,499,428,180,552,465,251,579,481
+10016234,Leidecker Eleonóra (fizioterápia),PTE,5,5,28,228,192,50,228,192,81,237,199
+10016235,"Molics Bálint (Fizioterápia, sporttudomány)",PTE,12,10,64,575,393,466,681,460,527,703,471
+10016236,Thanné Tari Júlia,PTE,0,0,0,0,0,3,0,0,9,0,0
+10016238,Schmidt Béla (Ortopédia),PTE,6,6,28,185,157,55,208,172,66,221,179
+10016239,Császár Gabriella Edit (egészségtudomány),PTE,5,5,26,132,122,84,149,132,131,155,136
+10016240,Armbruszt Simon (Dietetika),PTE,2,2,6,14,12,32,16,13,46,18,14
+10016241,Bonyárné Müller Katalin,PTE,4,4,8,58,57,79,78,73,89,94,89
+10016242,"Gubicskóné Kisbenedek Andrea (Táplálkozástudomány, Dietetika)",PTE,6,5,40,129,120,174,141,126,207,167,148
+10016245,Szekeresné Szabó Szilvia (Egészségtudomány),PTE,5,5,30,159,150,143,171,155,190,193,170
+10016247,Müller Ágnes (Egészségtudományi kar),PTE,5,5,11,109,92,58,119,100,74,129,108
+10016250,Benkő Brigitta,PTE,1,1,6,0,0,10,9,6,12,9,6
+10016251,Éliás Zsuzsanna,PTE,4,3,6,39,17,20,49,23,21,50,23
+10016254,Tancsics Dóra,PTE,3,3,3,15,12,11,30,20,11,33,23
+10016256,Várviziné Gelencsér Erzsébet,PTE,3,2,3,5,3,17,13,9,22,14,10
+10016258,"Petőné Csima Melinda (Egészségtudomány, neveléstudomány)",PTE,14,13,64,628,523,213,710,584,232,792,653
+10016261,Kívés Zsuzsanna (epidemiológia),PTE,10,8,60,475,359,289,514,376,344,532,390
+10016262,Lakner László,PTE,1,1,4,45,44,12,45,44,13,45,44
+10016263,"Ágoston István (egészségtudomány, egészség-gazdaságtan)",PTE,12,9,49,537,269,179,610,309,228,646,335
+10016265,Domján Péter (Egészségszociológia),PTE,3,3,12,35,25,41,38,27,75,38,27
+10016266,Fekete Sándorné,PTE,4,3,7,53,42,11,54,43,16,56,44
+10016267,Turcsányi Katalin Anna,PTE,2,2,6,4,2,41,16,12,56,18,14
+10016268,Zsigmond Edit (egészségügy),PTE,1,0,2,2,0,11,2,0,13,9,4
+10016269,Havasdi József (Egészségfejlesztés),PTE,0,0,4,0,0,10,0,0,11,0,0
+10016270,"Laczkó Tamás (Sportgazdaságtan, Egészség- és sportturizmus, sportszociológia, egészségfejlesztés)",PTE,11,9,37,303,250,84,432,330,113,537,425
+10016271,"Tigyi Zoltánné (neveléstudomány, egészségtudomány)",PTE,8,6,67,239,203,359,305,244,482,397,307
+10016280,Juhász Éva (egészségtudomány),PTE,1,0,0,0,0,6,1,0,19,16,14
+10016372,Presznerné Domján Andrea (Fizioterápia),SZTE,6,6,26,217,198,70,219,199,124,224,201
+10016433,Borsiczky Balázs (Balesetisebészet),PTE,17,16,36,819,557,90,821,557,112,876,599
+10016505,Káposztás Zsolt (Sebészet),PTE,13,13,50,787,703,99,790,703,104,806,714
+10016520,Koppán Ágnes (Nyelvészet),PTE,6,6,16,91,84,39,110,96,72,114,100
+10016631,Than Péter (Ortopédia),PTE,20,17,108,1048,873,134,1056,880,142,1098,915
+10016669,Horváth Lilla Anita (Egészségtudomány),PTE,8,7,20,337,295,155,364,299,172,381,313
+10016929,Morvay-Sey Kata Ilona (Nevelés- és sporttudomány),PTE,10,9,34,210,156,101,288,212,139,314,233
+10016944,Marton Krisztina (Táplálkozástudomány),PTE,5,5,7,114,107,32,114,107,42,120,113
+10016946,"Tóth Balázs (Szociális munka, Szociálpolitika)",PTE,0,0,2,0,0,9,0,0,9,0,0
+10016965,Karsai István (Sporttudomány),PTE,16,15,62,1361,1159,182,1438,1213,202,1603,1353
+10016983,Harjánné Brantmüller Éva (Egészségtudomány),PTE,4,4,21,54,35,83,78,51,128,81,54
+10017076,"Takács Péter (Természettudomány, matematika, informatika)",DE,10,7,65,318,184,225,448,258,253,501,294
+10017823,Laki Ildikó (Szociológia),SZTE,2,2,47,14,14,212,48,41,311,107,95
+10018060,Móré Marianna (Gazdálkodás és szervezéstudomány),DE,9,9,72,223,190,143,309,265,157,335,288
+10018527,Gerencsér Gellért (Népegészségtan),PTE,11,9,28,306,252,73,313,256,81,359,297
+10018949,Jakobiné Görgőy Rita (Szociológia),PTE,1,1,10,2,2,21,5,4,26,8,7
+10019109,Fiatal Szilvia (népegészségügy),DE,13,10,35,1300,1028,63,1304,1029,63,1316,1040
+10019110,Tóth Réka (népegészségügy),DE,4,4,4,90,79,4,90,79,4,91,79
+10019335,Szekeres Mária (Élettan),SE,15,10,43,631,399,108,635,400,152,654,416
+10019363,Elbert Gábor (sport),PTE,4,4,32,109,95,60,109,95,71,150,123
+10019371,Kovács Antal (sportközgazdaságtan),PTE,7,6,9,149,102,26,161,112,40,202,142
+10019635,Máté Orsolya,PTE,11,9,53,410,360,147,448,367,169,452,370
+10019651,Váradyné Horváth Ágnes,PTE,3,2,15,18,12,47,35,15,58,39,19
+10020194,Albertné Koncsek Krisztina (fizioterápia),SZTE,1,1,4,1,0,13,4,3,26,4,3
+10020206,Csütörtöki Krisztina (tanársegéd),PTE,1,1,2,4,2,3,4,2,9,5,3
+10020207,Dér Anikó,PTE,6,5,17,83,45,34,90,49,44,98,53
+10020213,Füge Kata,PTE,5,4,12,109,73,44,114,75,50,124,84
+10020217,Gyebnár Brigitta (Egészségügy),SE,0,0,4,0,0,10,0,0,12,0,0
+10020233,"Jóna György (társadalomtudomány, regionális tudomány)",DE,11,11,41,254,230,109,363,334,131,438,407
+10020256,Lakosi Ferenc (Sugárterápia),PTE,14,13,42,406,343,217,436,362,222,448,371
+10020258,Lipóczki Imre (orvos),DE,0,0,1,0,0,11,0,0,16,0,0
+10020266,Nagy Zsolt,PTE,3,2,10,48,32,19,52,36,26,55,38
+10020277,Ungár Tamás Lászlóné Polyák Éva,PTE,8,8,49,306,295,169,323,302,226,347,321
+10020283,"Sebestyén Andor (Traumatológia, epidemiológia)",PTE,22,17,100,1359,873,535,1643,1041,581,1696,1088
+10020290,Szarka Evelin,PTE,3,1,4,13,4,15,13,4,18,13,4
+10020296,Tobak Orsolya (Egészségtudomány),SZTE,3,3,11,20,17,45,27,24,65,34,26
+10020308,Zemplényi Antal Tamás (Egészség-gazdaságtan),PTE,20,17,71,1053,830,143,1068,836,165,1086,852
+10020309,Zombori Józsefné Molnár Kornélia,PTE,3,3,20,31,24,53,31,24,87,33,25
+10020317,Balogh Zoltán (Ápolástan),SE,11,10,112,654,546,237,686,559,520,704,571
+10020334,Domján Gyula (Belgyógyászat),SE,15,15,104,826,759,198,844,774,231,978,896
+10020336,Suhajdáné Urbán Veronika (Morfológia),SE,9,9,23,578,545,34,578,545,71,593,560
+10020397,Lazányi Kornélia (Szervezeti magatartás),DE,16,16,63,633,591,189,914,862,196,931,876
+10020547,Harangi Mariann (endokrinológia),DE,27,26,228,2446,2118,319,2469,2139,324,2794,2451
+10020593,Kovácsné Balogh Judit (gyógyszerészi gondozás),SE,6,6,14,111,99,31,112,100,60,134,118
+10020956,Petrovski Beáta Éva (népegészségügy),DE,9,8,10,180,158,17,180,158,17,180,158
+10020957,Ecsedi Szilvia (népegészségügy),DE,14,12,19,540,464,23,540,464,23,544,466
+10021499,Török Imre András (Pszichológia),SE,4,2,10,30,17,35,33,19,43,36,22
+10021515,Melczer Csaba (Egészségtudomány),PTE,10,10,39,337,280,131,351,289,149,396,329
+10021702,Virág Eszter Andrea (növénygenetika),DE,13,10,43,390,293,81,396,295,96,430,324
+10021986,"Székely Andrea (Aneszteziológia és intenzív terápia, szívsebészet)",SE,25,24,105,2094,1845,128,2112,1863,151,2136,1883
+10022000,Mák Erzsébet (dietetika),SE,7,5,54,89,64,109,118,87,229,131,93
+10022001,Tóth Tímea (dietetika),SE,2,2,8,14,13,13,14,13,22,16,13
+10022005,"Takács Johanna (Egészségtudományok, Sporttudományok)",SE,12,11,69,581,523,144,589,527,153,635,572
+10022047,"Hacki Tamás (fül-orr-gégegyógyászat, foniátria és gyermekaudiológia)",SE,16,16,47,772,719,124,954,882,139,1082,1010
+10022439,"Jakubovits Edit (fiziológia, hipnózis)",SE,6,5,26,172,146,70,176,147,130,195,165
+10022471,Sánta Emese (mentés),PTE,9,8,31,383,309,116,404,319,133,426,334
+10022601,"Paár Dávid (Közgazdaságtan, Sporttudomány)",PTE,12,9,40,343,258,161,520,400,217,640,506
+10022617,Fusz Katalin (Élettan),PTE,7,6,25,155,115,98,167,126,128,175,133
+10022747,Mészáros Judit (egészségtudomány),SE,6,6,70,144,118,101,146,120,126,177,140
+10022889,"Turcsán Judit (élelmiszer-minőségbiztosító agrármérnök, táplálkozástudomány szakirány)",PTE,3,3,17,69,64,55,72,67,68,85,76
+10023366,Kapitány-Fövény Máté (Addiktológia),SE,21,20,68,1615,1275,177,1642,1294,286,1940,1527
+10023384,"Verzár Zsófia (Sürgősségi orvostan, aneszteziológia és intenzív terápia)",PTE,14,12,77,588,473,186,614,483,213,3667,3375
+10023459,Borján Eszter (Egészségtudomány),SE,2,2,4,7,5,13,10,8,45,12,10
+10023460,Lőrincz Attila (Ápolástan),SE,1,1,3,1,1,10,1,1,19,1,1
+10023461,Pápai Tibor (Sürgősségi ellátás),SE,1,1,12,6,3,24,6,3,46,7,3
+10023462,Rajki Veronika (Ápolástan),SE,2,2,22,13,13,51,14,14,93,28,19
+10023463,Raskovicsné Csernus Mariann (Ápolástan),SE,3,3,31,54,47,51,54,47,81,60,52
+10023464,Simkó Katalin (Ápolástan),SE,0,0,0,0,0,2,0,0,7,0,0
+10023465,Lipienné Krémer Ibolya (Szülészet),SE,5,5,17,88,78,26,90,79,44,107,92
+10023466,Vilcherresné Pető Erika (Szülészet),SE,0,0,1,0,0,2,0,0,12,0,0
+10023470,Csóka Mária (klinikai szimuláció),SE,3,3,27,35,23,46,35,23,94,51,32
+10023471,Harcsa Márta (Klinikai szimuláció),SE,0,0,0,0,0,0,0,0,3,0,0
+10023473,Balogh Ildikó (Fizioterápia),SE,1,1,6,2,2,29,2,2,38,2,2
+10023474,Bodnár Hajnalka (Fizioterápia),SE,0,0,4,0,0,11,0,0,17,0,0
+10023476,Borka Péter (Fizioterápia),SE,2,2,20,32,30,24,32,30,33,33,31
+10023477,Darabosné Tim Irma (Fizioterápia),SE,3,2,4,17,7,14,17,7,20,24,12
+10023479,Friedrichné Nagy Andrea (Fizioterápia),SE,1,1,3,0,0,15,7,2,58,7,2
+10023480,Gerencsér Zsuzsanna (Fizioterápia),SE,0,0,2,0,0,8,0,0,10,0,0
+10023481,Horváth Mónika (Fizioterápia),SE,6,6,22,352,332,74,432,406,94,434,408
+10023482,"Kapitány Zsuzsanna (Emésztőrendszeri daganatos betegek fizioterápiás ellátása, rehabilitációja)",SE,3,3,6,15,10,16,25,17,23,50,35
+10023483,Makovicsné Landor Erika (Fizioterápia),SE,0,0,6,0,0,12,0,0,59,1,1
+10023489,Csajbókné Csobod Éva (Dietetika),SE,6,6,43,159,147,78,167,153,102,200,183
+10023490,Fehér Ferencné (Dietetika),SE,0,0,1,0,0,5,0,0,57,1,0
+10023491,Gilingerné Pankotai Mária (Dietetika),SE,4,4,14,22,20,93,31,29,137,51,46
+10023492,Horváth Zoltánné (Dietetika),SE,4,4,16,44,43,51,47,45,72,48,45
+10023493,Lichthammer Adrienn (Dietetika),SE,4,4,28,30,27,65,32,28,95,42,32
+10023494,Tátrai-Németh Katalin (Dietetika),SE,2,2,20,14,11,76,26,22,138,33,24
+10023495,Pálfi Erzsébet (Dietetika),SE,5,5,56,259,244,157,277,257,235,286,264
+10023496,Varga Zsuzsa (Dietetika),SE,3,2,9,14,12,49,17,13,68,18,14
+10023497,Veresné Bálint Márta (Dietetika),SE,7,6,54,182,129,115,187,133,204,204,143
+10023504,Hornyák István (Oxiológia),SE,2,2,15,10,10,25,14,12,30,16,14
+10023507,Barcs István (Mikrobiológia),SE,6,6,102,134,109,212,141,114,270,470,401
+10023508,Becker Anita (Epidemiológia),SE,1,1,4,1,1,8,1,1,8,1,1
+10023509,Kádár László Csaba (Epidemiológia),SE,0,0,7,0,0,33,0,0,42,0,0
+10023510,Kovács Aranka Katalin (Epidemiológia),SE,2,2,18,31,28,53,31,28,62,35,32
+10023513,Sinka Magdolna (Epidemiológia),SE,2,2,9,7,7,26,7,7,35,10,9
+10023516,Nagyné Baji Ildikó (Pszichiátria),SE,21,20,62,1168,1043,125,1176,1049,155,1320,1155
+10023517,Czinner Antal (Gyermekgyógyászat),SE,9,9,97,493,464,112,509,476,116,514,480
+10023518,Fogarasi-Grenczer Andrea (Családgondozás),SE,6,6,21,146,125,95,157,131,129,160,134
+10023519,Gácsi Erika (Családgondozás),SE,1,0,8,1,0,18,1,0,31,9,4
+10023520,Kormos-Tasi Judit (Családgondozás),SE,1,1,9,5,0,25,6,1,37,8,1
+10023522,Gadó Klára (Belgyógyászat),SE,10,10,71,471,451,140,484,462,159,513,486
+10023524,Soósné Kiss Zsuzsanna (Egészségtudomány),SE,12,11,62,354,299,131,408,335,206,514,428
+10023525,"Réz Kata (Szemészet, optometria)",SE,3,3,6,44,42,9,44,42,14,45,43
+10023527,Deutsch Tibor (Egészségügyi informatika),SE,16,14,69,1085,820,93,1168,852,95,1173,854
+10023529,"Öreg Zsolt Elemér (Orvostechnika, informatika)",SE,1,1,5,1,1,5,1,1,14,1,1
+10023530,Dió Mihály (Orvostechnika),SE,5,5,19,76,69,30,76,69,47,84,77
+10023531,Szekrényesi Csaba (Orvostechnika),SE,3,2,11,52,25,13,52,25,18,58,30
+10023533,Demjénné Németh Sarolta (Orvostechnika),SE,1,1,3,2,1,7,2,1,8,2,1
+10023535,"Vingender István (Egészségtudomány, társadalomtudomány)",SE,6,5,49,157,127,93,163,131,117,218,180
+10023536,Garamvölgyi Nóra (Pszichológia),SE,1,1,1,6,3,3,6,3,4,7,4
+10023537,Fülöp Emőke (Pszichológia),SE,4,4,10,41,37,26,41,37,32,44,39
+10023538,"Hoyer Mária (Pszichológia, Addiktológia)",SE,6,5,24,83,62,70,141,106,100,174,139
+10023539,Kovács Zsuzsanna (Pszichológia),SE,5,4,13,46,40,24,46,40,50,53,46
+10023542,Rados Melinda (Pszichológia),SE,3,3,5,30,24,10,31,24,10,35,27
+10023543,Schmelowszky Ágoston (Pszichológia),SE,7,7,48,212,198,97,219,204,175,236,216
+10023544,Szabó Gábor (Pszichológia),SE,9,8,20,344,262,54,362,275,84,392,304
+10023546,Zombori Judit (Pszichológia),SE,2,1,4,3,1,19,6,3,28,7,4
+10023547,Tóth Timea (Pszichológia),SE,1,0,8,1,0,11,1,0,16,2,1
+10023548,Nagy Éva (Társadalomtudomány),SE,2,2,8,46,43,26,47,44,45,55,52
+10023549,Petke Zsolt (Addiktológia),SE,5,4,12,86,61,25,87,61,32,99,71
+10023552,Csörgőné Szabó Szilvia (Morfológia),SE,5,5,7,399,322,8,399,322,9,405,324
+10023555,Kiss Judit (Morfológia),SE,8,7,12,501,477,26,501,477,45,510,486
+10023558,"Lévay György István (Élettan, farmakológia)",SE,27,24,81,2294,2000,112,2307,2006,129,2390,2087
+10023559,Polgár Veronika (Morfológia),SE,0,0,1,0,0,2,0,0,24,0,0
+10023560,Valasek Tamás (Morfológia),SE,5,5,8,126,113,10,127,114,17,131,118
+10023562,Dobos Attila (Társadalomtudomány),SE,1,0,4,1,0,31,1,0,62,6,5
+10023564,Feith Helga Judit (Társadalomtudomány),SE,11,10,108,414,303,199,426,309,310,514,391
+10023566,Némethné Gradvohl Edina (Társadalomtudomány),SE,8,7,56,219,160,118,250,187,171,273,210
+10023568,Nyitrainé Garaj Erika (Társadalomtudomány),SE,2,2,19,8,8,66,8,8,97,8,8
+10023570,Pálvölgyi Miklós (Társadalomtudomány),SE,2,2,4,28,24,19,28,24,28,31,27
+10023571,Sztrilich András (Társadalomtudomány),SE,2,1,5,7,3,15,7,3,46,12,7
+10023575,Mayer Ágnes Andrea (Fizioterápia),SE,5,5,35,132,128,132,156,138,180,164,144
+10023576,Monek Bernadett (Fizioterápia),SE,1,1,1,2,1,2,2,1,16,2,1
+10023579,"Udvardi Anna (Fizioterápia, Nyelvészet)",SE,2,2,6,25,25,10,25,25,18,25,25
+10023760,Vajda Réka (egészségtudomány),PTE,9,7,33,213,121,189,264,152,217,272,160
+10023767,Földvári-Nagy Lászlóné Lenti Katalin (élettan-biokémia),SE,18,16,32,1093,960,50,1093,960,73,1168,1026
+10023814,Barna Mária (dietetika),SE,3,3,62,189,172,118,196,176,129,200,179
+10023990,Kovács Éva (Morfológia),SE,7,7,36,229,210,55,234,215,79,239,220
+10023991,Hajdu György Gábor (informatika),SE,1,1,1,0,0,2,1,1,9,2,1
+10024107,Gorove László (oxiológia),SE,4,3,18,34,25,29,34,25,31,34,25
+10024354,Fullér Noémi (Egészségtudomány),PTE,6,5,16,89,61,51,105,63,84,114,70
+10024405,Pfeifenróth Anna (tanársegéd),PTE,2,2,5,7,4,10,7,4,25,8,5
+10024523,Jávorné Erdei Renáta (Egészségtudomány),DE,6,5,37,143,90,123,169,100,146,185,112
+10024540,Tóthné Steinhausz Viktória (egészségtudomány),PTE,5,3,12,54,38,39,63,44,97,79,58
+10024582,Vandulek Csaba (Radiográfia),PTE,10,7,27,219,159,178,236,167,200,258,183
+10024603,Gebriné Éles Krisztina (Egészségtudomány),DE,4,3,8,46,38,65,56,42,93,59,43
+10024631,Szabó József (Egészségtudományok - mentális egészségtudomány),PTE,6,5,22,117,94,52,132,105,92,169,142
+10024687,"Nagy Attila Csaba (Népegészségügy, epidemiológia)",DE,20,18,161,1545,1294,196,1573,1316,199,1601,1337
+10024791,Bartos Júlia (egészségtudomány),SE,1,1,6,4,4,6,4,4,6,5,5
+10024860,Hartung István (Pszichológia),PTE,7,5,13,139,80,46,139,80,61,153,93
+10024884,Varga Csaba (Sürgősségi ellátás),PTE,9,9,40,198,188,126,203,192,145,664,557
+10025057,Doros Attila (Radiológia),SE,17,15,104,865,663,242,875,673,278,1011,769
+10025166,Ádám Balázs (foglalkozás-egészségtan),DE,18,18,55,1269,1061,81,1273,1062,82,1285,1071
+10025463,"Tollár József (Neurorehabilitáció, Neurobimechanika, Klinikai neurológia)",PTE,14,12,37,871,728,94,881,735,99,1035,886
+10025486,Kovács Illés (Szemészet),SE,34,32,119,4071,3596,228,4089,3607,404,4246,3753
+10025531,"Nőt László Gergely (Ortopédia, traumatológia)",PTE,13,10,34,744,568,45,748,569,47,749,570
+10025616,"Barcsi Tamás (Filozófia, etika)",PTE,8,8,72,79,77,165,303,301,183,356,351
+10025635,Köcse Tamás (Sürgősségi ellátás),PTE,1,1,10,1,1,21,1,1,35,2,1
+10025729,Breitenbach Zita (Dietetika),PTE,5,5,38,106,92,102,119,94,149,130,100
+10026117,Gáti István (Neurológia),PTE,9,9,42,285,248,76,293,255,85,310,272
+10026171,Szabó László (Gyermekgyógyászat),SE,12,12,111,509,427,300,580,490,384,624,531
+10026501,de Jonge Tamás (ortopédia),PTE,8,8,29,563,553,47,564,554,48,602,586
+10026573,"Balatoni Ildikó (Társadalomtudományok, Gazdálkodás- és szervezéstudományok, Egészségszociológia)",DE,11,10,54,365,270,104,397,294,107,453,345
+10026634,Kanizsai Péter László (Aneszteziológia-Oxiológia),SE,10,9,57,694,576,83,695,577,105,697,579
+10026960,Juhász Réka (Élelmiszertudomány),SE,13,13,49,668,619,102,676,623,106,689,634
+10027121,Gál Vera (élettan),SZTE,4,3,7,54,44,8,54,44,14,54,44
+10027179,"Savella Orsolya (Neveléstudományok, egészségnevelés)",DE,2,1,20,14,5,41,18,7,47,18,7
+10027309,"Győri Ferenc József (sport- és egészségtudomány, földrajztudomány)",PTE,15,12,40,341,301,212,694,573,258,901,779
+10027596,Németh Zoltán (Kísérletes orvostudományok),SE,7,6,14,114,97,56,114,97,60,122,103
+10028065,Fiedler Orsolya (pszichológia),SZTE,1,1,1,1,1,2,1,1,3,2,1
+10028325,Csoma Zsanett (Bőrgyógyászat),SZTE,15,14,101,739,669,252,761,686,313,786,704
+10028491,Filó Csilla (Multidiszciplináris társadalomtudományok),PTE,5,5,29,22,20,108,84,81,113,111,103
+10028635,"Dobai Attila Marcelián (regionális tudomány, jogtudomány)",SE,3,3,24,23,17,52,39,31,72,51,42
+10028725,"Máthéné Köteles Éva (Pulmonológiai, kardiológiai rehabilitáció)",SZTE,3,2,9,25,15,59,27,16,80,29,17
+10028763,"Lukács Miklós Csaba (Belgyógyászat, gastroenterologia)",PTE,0,0,0,0,0,19,0,0,24,0,0
+10028940,Nagy Edit (gyógytorna-fizioterápia),SZTE,12,10,45,564,510,112,570,514,229,585,523
+10028993,Fehérné Kiss Anna (egészségtudomány-fizioterápia),SZTE,7,7,20,401,382,51,401,382,104,404,385
+10029004,Joó Gabriella (Egészségtudományok),SZTE,9,8,12,251,175,35,252,175,57,253,176
+10029034,Ágoston Magdolna (Szociálpolitika),SZTE,0,0,0,0,0,1,0,0,6,0,0
+10029149,Biró Lajos (Táplálkozástudomány),SE,18,17,78,1022,855,129,1038,871,139,1071,903
+10029153,Barnai Mária (Egészségtudományok),SZTE,4,4,16,149,129,82,152,130,112,156,132
+10029213,Vida Anikó (szociológia),SZTE,5,5,11,38,34,40,74,66,49,82,73
+10029300,Boros Edit (egészségtudomány),SZTE,2,2,8,8,7,21,9,8,43,11,10
+10029499,Lantos Katalin (pszichológia),SZTE,2,2,8,6,3,34,15,12,44,23,20
+10029533,Rátgéber László (egészségtudomány),PTE,9,9,43,305,257,103,338,273,119,355,285
+10029539,Piczil Márta (Szociológia),SZTE,3,3,14,31,31,60,34,34,63,34,34
+10029540,"Budai Éva (Egészségtudomány, Társadalomtudomány (pszichológia))",SZTE,2,2,7,13,9,34,15,11,54,17,11
+10029617,Gunics Gyöngyi (orvosi mikrobiológia),SZTE,4,4,5,60,56,7,60,56,7,60,56
+10029618,Róka Erika (oktatás egészségügy),SZTE,1,1,2,0,0,4,3,3,8,3,3
+10029619,Aranyné Molnár Tímea (fizioterápia),SZTE,2,1,6,4,3,17,5,4,41,7,6
+10029621,Korom Andrea (Egészségtudomány),SZTE,3,2,8,25,15,32,25,15,47,27,16
+10029764,Pósa Gabriella (fizioterápia),SZTE,4,3,10,51,34,30,54,37,50,60,42
+10029820,Forgács Iván (népegészségügy),SE,4,4,73,30,27,93,34,31,102,34,31
+10030221,"Kőmüves Sándor (Filozófia, orvosi etika és szociológia)",DE,5,4,49,39,25,79,61,47,79,73,54
+10030263,"Kis Médea (Pszichológia, Hittudomány)",DE,2,1,8,13,7,27,14,8,32,14,8
+10030481,Pósfai Éva (Klinikai orvostudományok),SZTE,8,6,25,164,142,40,164,142,45,169,147
+10030747,"Szemán-Nagy Anita (Klinikai pszichológia, pszichoterápia)",DE,8,8,31,310,299,100,352,334,123,468,445
+10030887,Nagy Szilvia Anett (MR diagnosztika),PTE,19,18,60,1300,1131,136,1300,1131,184,1319,1149
+10030902,Sárváry Attila (megelőző orvostan és népegészségtan),DE,14,14,48,907,735,113,908,735,119,925,748
+10030936,Tapasztó Beáta (Szemészet),SE,7,7,27,429,378,38,437,381,81,448,392
+10031212,Burgettiné Böszörményi Erzsébet (Mikrobiológia),SE,4,3,9,167,134,49,168,135,80,171,136
+10031264,Takács Viktória (egészségtudomány),PTE,3,3,11,102,96,44,107,101,77,109,103
+10031388,Nemes László (Filozófia),DE,6,5,48,70,59,94,85,72,106,91,76
+10031484,Nagy Gábor (Aneszteziológia és Intenzív Terápia),PTE,4,3,14,96,65,47,103,69,55,105,71
+10031506,Sziver Edit (fizioterápia),SZTE,4,4,7,76,61,15,80,65,35,86,70
+10031507,"Gábor Katalin (gyermekgyógyászat, gyermek kardiológia, egészségügyi menedzsment)",SZTE,1,1,6,3,3,22,3,3,29,6,3
+10031510,Erdősi Erika (Egészségtudomány),SZTE,1,1,11,5,4,21,6,4,38,7,5
+10031511,Vidáné Fábián Valéria (ápolástudomány),SZTE,0,0,0,0,0,2,0,0,3,0,0
+10031529,"Tóth Renáta (fejlődéslélektan, krízislélektan)",SZTE,1,1,3,4,3,12,5,4,22,5,4
+10031574,Horváth Gabriella (élelmezés-egészségtan),SE,0,0,0,0,0,4,0,0,8,0,0
+10031590,Papp Anita Tímea (Ápolástudomány),SZTE,0,0,0,0,0,5,0,0,21,0,0
+10031597,Zsuga Judit (orvostudomány),DE,18,15,81,1292,1034,107,1295,1037,111,1378,1110
+10031610,Kollár János (klinikai és mentálhigiéniai szakpszichológus),DE,4,4,28,203,195,64,212,202,108,251,240
+10031681,"Gődény Sándor (miőségbiztosítás, klinikai endokrinológia)",DE,6,5,39,81,61,59,81,61,69,81,61
+10031701,Szabó Péter (szociálpolitika),SZTE,0,0,2,0,0,9,0,0,10,1,1
+10031706,Veres-Balajti Ilona (egészségtudomány),DE,10,10,39,384,312,57,384,312,59,411,335
+10031715,Bárdos Helga (megelőző orvostan és népegészségtan),DE,26,23,56,1574,1334,61,1576,1336,63,1701,1449
+10031787,Pukánszky Judit (Pszichológia),SZTE,2,1,9,28,26,32,29,26,39,30,27
+10031831,Jancsó Zoltán (orvostudomány),DE,10,9,50,367,273,61,367,273,73,808,629
+10031858,Csörsz Ilona (Pszichológia),DE,3,3,13,35,27,34,64,54,36,79,66
+10031860,Csajbók Zoltán Ernő (Informatika),DE,5,2,12,26,11,66,77,25,70,82,28
+10031868,Nagy Erika (Egészségtudományok),SZTE,1,1,9,1,1,14,1,1,26,3,3
+10031948,Raposa Bence (Egészségtudomány),PTE,15,14,99,1169,1056,223,1183,1065,243,1245,1121
+10031949,Kovácsné Bobály Viktória (Egészségtudomány),PTE,5,4,12,125,109,39,127,110,42,130,112
+10031963,Szőke Henrik (Egészségtudomány),PTE,10,9,53,374,294,87,403,317,141,425,326
+10031969,Cselik Bence (Egészségtudomány),PTE,4,3,13,41,28,57,64,40,64,69,45
+10031972,Heinrichné Kőszegi Katalin (egészségügy),DE,1,1,2,3,1,17,3,1,64,4,2
+10032100,Lovász Barbara Dorottya (gastroenterologia),SE,23,23,44,1784,1556,152,1821,1583,158,1959,1694
+10032232,Csák Róbert (addiktológia),SE,8,7,12,167,110,30,172,113,34,204,134
+10032520,"Héderné Berta Edina (szociális munka, szociálpszichológia)",SZTE,2,2,9,14,9,26,15,10,50,26,18
+10032554,Tulkán Ibolya (Ápolástudomány),SZTE,3,2,12,13,9,41,28,10,63,30,12
+10032607,Serfőző Gyöngyi (Pszicho-neuro-immunológia),SZTE,3,3,3,42,40,9,42,40,11,43,41
+10032814,"Cserepes Réka Eszter (magatartástudomány, egészségpszichológia)",DE,3,3,7,97,93,16,97,93,31,119,115
+10033120,Király Edit (ápolástan),SE,2,2,5,10,9,6,10,9,7,10,9
+10033396,"Ábel Tatjána Katalin (belgyógyászat, diabetológia, lipidológia)",SE,8,8,30,234,227,67,235,227,168,255,247
+10033894,Varga Szabolcs (Szociológia),SE,6,6,6,50,42,19,88,76,20,105,93
+10034248,Bodnár János Kristóf (Filozófia),DE,2,2,15,51,49,27,55,53,33,59,57
+10034317,Tanyi Zsuzsanna (egészségpszichológia),DE,6,6,29,100,93,50,113,103,64,124,113
+10034523,Lukács Balázs (élettan),DE,5,5,13,121,90,19,121,90,21,128,96
+10034805,Huszti Éva (társadalomtudomány),DE,11,9,43,252,169,99,372,259,108,414,294
+10034960,"Vízkeleti Laura (molekuláris biológia, daganat (epi)genomika)",DE,15,13,37,843,719,51,844,720,52,856,729
+10035075,Diószegi Judit (népegészségügy),DE,10,8,22,398,308,35,399,309,35,419,326
+10035078,Moravcsik-Kornyicki Ágota (Egészségtudomány),DE,6,5,19,157,84,70,165,91,85,177,101
+10035086,Szász István (molekuláris biológia),DE,11,9,23,252,215,27,252,215,28,259,222
+10035297,Papp László (ápolástudomány),SZTE,3,2,22,14,11,46,30,12,94,30,12
+10035298,"Rázsó Katalin (Egészségtudomány, Fizioterápia)",SZTE,0,0,2,0,0,7,0,0,15,0,0
+10035306,Stromájer-Rácz Tímea (Mikrobiológia),PTE,7,6,26,470,447,83,472,449,90,482,459
+10035429,Mádi Sarolta Mária (Jog),DE,0,0,12,0,0,17,0,0,20,0,0
+10035627,Hirdi Henriett Éva (Egészségtudomány),SE,2,1,39,7,4,93,24,7,156,31,10
+10035749,Tóth-Molnár Edit (Szemészet),SZTE,15,13,98,667,560,184,693,573,219,3147,2428
+10035858,"Szabó Edina (gyógypedagógia, logopédia, nyelvtudomány)",SE,2,1,10,3,1,41,35,30,53,36,31
+10035984,Sió Eszter (egészségtudomány),PTE,3,3,15,101,95,45,108,101,76,110,103
+10036065,"Molnár Edina (pszichológia, egészségtudomány, gazdaságtudomány)",DE,12,12,69,927,896,101,966,935,117,982,951
+10036075,Bihari Imre (Érsebészet),SE,2,2,25,19,15,26,19,15,26,19,15
+10036326,Kocsis László Lajos (Kémia),SE,4,4,7,121,86,12,121,86,12,126,90
+10036440,Laukó Gábor (Szociálpolitika),SZTE,1,1,1,1,1,3,1,1,4,1,1
+10036451,Sárváry Andrea Gabriella (pszichológia),DE,6,4,26,103,76,89,117,86,101,133,97
+10036546,"Patyán László (Szociális munka, szociálpolitika)",DE,4,3,28,61,50,87,91,69,104,104,79
+10036548,Varga Zoltán (közgazdaságtudomány),PTE,2,1,7,0,0,91,11,3,100,11,3
+10036552,"Hajduné Demcsak Lívia (Egészség tudomány, Mentálhigéné, Psychológia)",DE,2,1,3,9,4,28,9,4,28,12,7
+10036578,Spanyol Ágnes (Pszichológia),DE,0,0,1,0,0,3,0,0,3,0,0
+10036579,"Tisljár-Szabó Eszter (pszichológia, pszicholingvisztika)",DE,2,2,9,17,17,28,17,17,30,17,17
+10036590,Tóth-Merza Katalin (klinikai pszichológia),DE,3,3,6,51,51,30,51,51,32,52,52
+10036607,Gabnai-Nagy Erika (Pszichológia),DE,2,2,6,21,20,23,21,20,24,25,24
+10036623,Bánfai Bálint (Egészségtudomány),PTE,12,10,71,544,413,245,600,443,286,631,464
+10036633,Bartáné Tóth Beáta (Biológia),DE,9,9,13,208,166,18,211,168,18,231,181
+10036686,Szebeni-Kovács Gyula (Egészségtudomány/Ápolástudomány),PTE,4,3,6,45,27,23,60,28,31,61,29
+10036724,Bíró Éva (megelőző orvostan),DE,15,14,51,933,828,118,958,847,125,1015,898
+10036750,Szunomár Szilvia (Egészségtudomány),PTE,4,3,8,52,33,45,70,37,54,71,38
+10036752,Germán Zsuzsanna (Egészségügy/Oktatás),PTE,0,0,2,0,0,6,0,0,12,0,0
+10036758,Kormosné Bugyi Zsuzsanna (Élelmiszer-tudomány),SE,13,10,35,549,403,52,555,405,58,564,414
+10036760,Kuritárné Szabó Ildikó (klinikai pszichológia),DE,9,9,41,350,325,94,357,331,96,369,343
+10036771,Kardos Gábor (klinikai mikrobiológia),DE,24,21,115,2173,1780,162,2214,1807,168,2267,1855
+10037174,"Tékus Valéria (Farmakológia, Fájdalom kutatás)",PTE,20,18,36,1052,792,64,1066,800,71,1078,812
+10037359,Karácsony Ilona (Egészségtudomány),PTE,7,5,63,122,68,279,170,100,320,183,108
+10037364,Oroszné Pál Zsuzsanna (pszichológia),DE,1,1,3,1,0,16,2,1,16,2,1
+10037374,Kovács János Endre (pszichológia),DE,2,2,3,2,2,36,12,7,39,14,8
+10037381,"Szoboszlai Katalin (szociálpolitika, szociális munka)",DE,5,4,29,93,70,83,139,92,108,169,117
+10037391,"Bíró Klára (gazdálkodás- és szervezéstudományok, egészségügyi közgazdaságtan, egészségügyi menedzsment)",DE,12,10,53,377,253,85,379,254,92,423,293
+10037393,Molnár Mónika (Humánbiológia),DE,3,3,6,51,46,24,52,46,26,58,52
+10037396,Márton Hajnalka (orvos),DE,3,3,25,22,15,26,22,15,28,23,16
+10037410,Gyulai Anikó (Egészségtudomány),DE,6,5,24,102,67,92,126,85,102,132,90
+10037431,Papp Katalin (egészségtudomány),DE,11,11,31,306,270,87,307,270,107,314,276
+10037453,Knapek Éva (Pszichológia),DE,3,3,6,22,19,24,22,19,25,26,23
+10037454,Müller Katalin Eszter (Gyermekgyógyászat),SE,16,15,79,928,812,207,928,812,248,959,832
+10037485,Kalmár Katalin (Egészségturizmus),DE,1,1,5,0,0,13,1,1,13,1,1
+10037503,Jenei Tibor (informatika),DE,8,7,10,190,117,12,190,117,12,192,118
+10037519,Pachner Orsolya (Pszichológia),PTE,4,4,18,57,48,55,68,58,58,71,61
+10037550,Majer Réka (Egészségpszichológia),DE,4,4,13,78,73,34,78,73,51,78,73
+10037559,Gyergyák Kinga (Biológia),PTE,4,4,11,43,36,36,46,38,51,46,38
+10037596,Simay Attila (általános orvostan),DE,3,3,17,19,12,19,19,12,21,19,12
+10037609,Tisljár Roland (kognitív pszichológia),DE,1,1,5,8,8,13,8,8,13,9,9
+10037639,"Orsovics Yvette (ének-zene módszertan, tankönyvelemzés)",PTE,2,1,3,3,2,21,15,9,27,15,9
+10037706,Mohácsi Bernadett (Pszichológia),DE,2,2,7,35,33,35,38,36,39,48,44
+10037770,Szabó Zoltán (Táplálkozástudomány),PTE,8,8,33,361,347,88,370,352,103,383,362
+10037874,Tánczos Judit (pszichológia),DE,0,0,13,0,0,25,0,0,26,0,0
+10037919,"Pálinkás Judit (Fizioterápia, lovasterápia, gyógytestnevelés)",DE,2,2,10,17,12,18,20,13,18,23,14
+10037971,Nagy-Grócz Gábor (Egészségtudományok),SZTE,15,12,25,518,392,73,518,392,95,526,399
+10037980,"Kovács Klára (Nevelésszociológia, Sportpedagógia)",DE,18,17,80,888,750,231,1268,1045,238,1465,1234
+10037995,Csákvári Tímea (egészségtudomány),PTE,8,7,60,264,158,447,355,214,498,371,225
+10038015,Nagy Anikó (Pszichológia),DE,3,3,7,41,36,24,41,36,25,45,40
+10038155,Rácz Gábor (orvostudomány),DE,5,4,7,64,44,9,67,45,9,69,47
+10038172,Pál László (Egészségtudományok),DE,10,9,27,321,280,46,330,286,46,344,299
+10038185,"Őri Zsuzsanna Emese (Kémiai és bioszenzorok, élelmiszerkémia)",PTE,7,7,11,278,234,24,278,234,24,286,242
+10038216,Törő Viktória (Ápolástudomány),DE,3,2,8,23,21,38,23,21,43,23,21
+10038221,Rákóczi Ildikó (egészségtudomány),DE,5,5,18,126,110,87,136,115,108,139,118
+10038339,Szűcs Sándor (egészségtudományok),DE,17,16,49,928,756,71,940,764,72,963,785
+10038389,Molnár Judit (pszichológia),DE,7,7,18,154,150,42,158,154,43,164,159
+10038489,Szelesné Árokszállási Andrea (Neveléstudomány),DE,2,2,5,8,6,27,10,8,28,10,8
+10038522,Csepregi Éva (Egészségtudományok),DE,2,2,5,32,31,17,32,31,21,32,31
+10038523,Némethné Gyurcsik Zsuzsanna (Egészségtudományok),DE,6,6,12,224,202,16,224,202,31,225,203
+10038579,"Rusinné Fedor Anita (szociológia, neveléstudomány)",DE,15,13,67,471,349,196,626,446,210,708,521
+10038590,"Nádasdi Kristóf Zsolt (neveléstudomány, informatika)",DE,6,6,9,88,84,52,149,135,56,169,151
+10038619,Bodnár Károly (Informatika),DE,1,1,4,6,2,8,6,2,8,10,3
+10038635,"Horváth László (pedagógia, szociális munka, fogyatékosság)",DE,2,1,2,5,2,30,15,4,30,15,4
+10038661,Kósa Zsigmond (egészségtudomány),DE,17,14,52,1118,733,122,1131,744,125,1212,820
+10038825,Knisz Judit (környezeti mikrobiológia),PTE,11,11,21,1404,1284,64,1412,1287,91,1595,1466
+10038897,"Tóth Ágnes (Biofizika, Sejtbiológia, Biokémia)",DE,8,7,16,223,177,19,244,195,19,248,199
+10038968,Rühl Ralph (Everything),DE,32,28,94,2932,2232,103,3015,2290,103,3035,2310
+10038989,Takács Ildikó (Kísérletes sebészet),PTE,8,8,25,175,160,34,178,160,34,183,165
+10038999,"Marjai Kamilla (gyógypedagógia, neveléstudomány, addiktológia, pszichológia)",SE,1,1,7,1,1,53,2,2,77,2,2
+10039469,Nagy Károly (népegészségügy),DE,11,10,22,444,407,28,444,407,28,445,408
+10039569,Molnár Szilvia (Dietetika),SE,3,3,23,28,18,44,33,22,90,36,23
+10039573,Moskola Vladimir (Oxyológia),SE,2,2,6,7,7,7,7,7,8,7,7
+10039644,"Orbán Csaba (Immunológia, Dietetika)",SE,11,10,35,301,264,61,302,265,72,313,274
+10039953,Vártokné Hevér Noémi (Egészség-gazdaságtan),SE,6,4,12,84,43,32,89,48,35,93,51
+10040023,Varga Orsolya (népegészségtan),DE,20,20,79,6599,5319,109,6624,5341,121,10236,8071
+10040025,"Matiscsák Attila (Társadalomtudomány, Egészségtudomány)",SE,5,4,13,75,31,21,98,50,22,112,63
+10040045,Hideg Gabriella (Neveléstudomány),PTE,6,6,26,51,37,124,151,117,138,155,119
+10040124,Ferenczy Mónika (egészségtudomány),PTE,3,2,19,22,11,105,47,22,123,47,22
+10040518,Makai Alexandra (Egészségtudományok),PTE,17,16,121,1129,921,291,1198,971,315,1247,1013
+10040524,Hornyák Lajos (orvostudomány),PTE,5,4,8,262,241,21,268,246,23,802,730
+10040543,Erdélyiné Oláh Mónika (ápolás),SZTE,1,1,3,2,2,10,2,2,15,2,2
+10040547,Szabó Pál Tamás (logopédia),SE,4,4,13,46,38,24,48,39,34,48,39
+10040580,Répásy Balázs (Gyógyszerész),PTE,2,2,4,11,5,11,12,5,13,12,5
+10040702,"Rózsa Éva (egészségtudomány, neurobiológia)",SZTE,10,9,12,438,223,20,438,223,21,446,229
+10040904,"Dr. Radó Anett (Ápolás-betegellátás, pszichiátria, mentálhigiéne)",DE,6,5,24,113,77,54,113,77,57,123,86
+10042734,Hajas Lívia (Élelmiszeranalitika),SE,11,9,31,345,233,39,346,233,95,358,245
+10043219,Somodi Sándor (belgyógyászat),DE,16,14,53,1134,955,79,1134,955,84,1148,965
+10043482,Balogh Erzsébet (szociálpolitika (neveléstudomány)),DE,7,5,10,82,57,42,138,88,43,147,97
+10043777,Nagy Józsefné (védőnő),DE,1,1,1,0,0,12,1,1,13,1,1
+10043815,"Kolozsvári László Róbert (haziorvostan, uzemorvostan, egeszsegtudomanyok)",DE,15,14,55,740,650,100,782,682,142,1838,1532
+10044181,Ács Andrea (pszichiátria/ápolás),SE,2,2,8,13,10,16,13,10,46,47,36
+10044196,"Kutasi Nikoletta (információtudomány, egészségügyi információ)",PTE,0,0,0,0,0,0,0,0,1,0,0
+10044257,Lukács J. Ágnes (szociológia),SE,10,7,47,219,163,97,269,188,134,309,224
+10044429,Feszthammer Artúrné (Fizioterápia),SE,3,2,5,17,7,9,17,7,11,22,11
+10044524,Komlósi Kálmánné Orsolya (egészségtudomány),PTE,1,1,7,3,2,44,3,2,45,3,2
+10044542,Módos Dezső (Bioinformatika),SE,12,12,17,792,708,26,792,708,37,830,742
+10044575,Koroknai Viktória (genetika),DE,11,10,25,320,274,29,320,274,29,326,280
+10044713,"Mihálka Mária (társadalomtudomány, neveléstudomány)",SZTE,4,4,8,57,56,70,77,68,80,101,91
+10044718,"Kahlichné Simon Márta (családgondozás, ápolástörténet)",SE,1,1,1,1,1,11,7,7,22,8,8
+10044797,Alasztics Bálint (szülészet-nőgyógyászat),SE,7,7,11,292,267,22,299,273,26,340,306
+10044943,"Tari Gergely Róbert (bioetika, orvosi etika, filozófia)",SZTE,3,2,11,10,8,61,14,12,68,22,18
+10045249,Csima Zoltán (epidemiológia),SE,2,1,9,43,41,33,43,41,47,44,42
+10045456,Hős Gábor (társadalomtudomány),SZTE,0,0,0,0,0,2,0,0,2,0,0
+10045462,Lukács Andrea (Orvostudományok/ Egészségtudományok),DE,1,1,1,14,9,1,14,9,1,15,10
+10045537,Földvári-Nagy László (biológia),SE,9,9,21,563,519,27,563,519,32,603,555
+10045546,Szabó Rita (Epidemiológia),SE,4,4,22,43,39,46,44,40,62,44,40
+10045670,Dombrádi Viktor (Egészségpolitika),DE,10,10,43,288,236,58,289,236,90,300,247
+10045850,Kardos László (Megelőző orvostan és népegészségtan),DE,16,15,57,952,800,91,957,804,92,994,837
+10046138,Kálmánné Simon Mária (Egészségfejlesztés),SE,1,1,1,1,1,3,1,1,3,1,1
+10046475,Miovecz Ádám (sugárterápia),PTE,2,2,5,5,4,29,8,6,29,8,6
+10047358,Fülöp Norbert (Nefrologia),PTE,10,10,19,765,645,43,768,646,44,777,653
+10047487,Becsyné Gion Katalin (radiológia),SZTE,3,3,18,50,47,40,50,47,60,50,47
+10047859,Páll Nikoletta (ápolástudomány),SE,2,2,4,10,10,16,10,10,44,14,13
+10047930,Zolnai Erika (pszichológia),DE,6,4,4,17,12,28,79,50,34,100,69
+10047981,Lefkovics Eszter (Pszichológia),SE,8,7,8,307,257,14,313,262,19,347,296
+10048179,Léner Violetta (élettan),SE,1,1,1,70,63,10,70,63,13,76,69
+10048194,Lendvai-Emmert Dominika (Egészségtudomány),PTE,6,5,9,137,126,25,143,132,30,187,165
+10048224,Nagy Dóra (Sporttudomány),PTE,5,5,15,94,76,42,99,78,47,113,87
+10048327,Csölle Ildikó (Egészségtudomány),PTE,4,4,14,88,87,45,89,87,57,91,89
+10048393,Zimonyi-Bakó Alexandra Vivien (Nyelvészet),SE,2,2,10,16,11,26,23,12,46,31,16
+10048422,"Kiss Tímea (molekuláris biológia, genetika)",DE,11,9,13,274,227,15,274,227,15,289,242
+10048575,Soltész Beáta (genetika),DE,2,2,5,25,15,6,25,15,6,26,16
+10048725,"Szakál Zoltán (Marketing, PR)",DE,6,5,13,49,46,97,91,75,131,105,89
+10049452,"Tabár László (radiológia, egészségügyi szervezés)",PTE,55,53,180,14969,13619,240,15302,13901,240,15302,13901
+10049728,Koltainé Balázs Éva (fizioterápia),SE,0,0,6,0,0,11,0,0,17,0,0
+10049943,"Pónusz Róbert (egészség-gazdaságtan, egészségpolitika)",PTE,6,5,23,168,144,225,202,156,245,214,168
+10049985,Makkos-Weisz Attila (Neurológia),PTE,15,13,23,848,684,47,849,685,76,855,690
+10050797,Kicsi Dóra (Belgyógyászat),SE,2,2,10,6,5,26,6,5,27,6,5
+10050920,"Toldiné Bélteki Andrea (nyelvoktatás, társadalomtudományok)",DE,3,2,7,42,32,24,53,39,24,59,45
+10050978,"Szénási Annamária (Élettan, kórélettan)",SE,4,3,7,78,63,17,78,63,26,79,64
+10051007,Böröcz Karolina (epidemiológia),SE,5,5,15,94,83,32,94,83,34,97,86
+10051011,Tóth Lilla (egészségtudomány),SZTE,0,0,0,0,0,6,0,0,6,0,0
+10051126,Kerner Ágnes (Egészségtudomány),PTE,3,2,4,8,6,35,18,11,41,19,12
+10051209,Danku Nóra (Egészségtudományok),PTE,4,3,8,20,10,92,50,24,93,50,24
+10051403,Kamarási Viktória (Csecsemő- és gyermekgyógyászat),DE,0,0,1,0,0,3,0,0,3,0,0
+10051421,Galló Nóra (Dietetika),SE,3,3,6,46,46,15,46,46,17,46,46
+10051591,Tóth Beáta (klinikai szakpszichológus),DE,6,6,16,209,199,22,209,199,23,210,200
+10051842,Czeglédiné Asztalos Ágnes (Egészségtudomány),PTE,1,1,7,7,7,23,7,7,30,7,7
+10051851,Gazsó Gyula Tibor (Egészségtudományok),PTE,2,2,4,9,6,50,17,9,56,17,9
+10052062,Szabó László (Ápolástudomány),PTE,4,2,7,35,19,61,54,24,63,54,24
+10052102,Rajnics Péter (Hematológia),PTE,11,10,36,1984,1683,91,1995,1690,118,2072,1749
+10052125,Szálka Brigitta (dietetika),SE,3,2,10,22,13,34,23,13,43,24,14
+10052166,Péntek-Garabuczi Éva (Biokémia),DE,12,12,16,723,630,20,723,630,21,723,630
+10052413,"Maráczi Ferenc (Egészségügyi jog ,Egészségturizmus)",SE,1,0,3,1,0,6,1,0,14,4,2
+10052423,Zubor Mónika (Egészségtudomány),PTE,0,0,1,0,0,3,0,0,4,0,0
+10052863,Máté-Póhr Kitti (Egészségtudomány),PTE,2,2,23,15,8,73,23,14,93,23,14
+10053447,Ungvári Tímea (Egészségtudomány),DE,4,4,5,75,36,5,75,36,11,390,330
+10053985,Kovács Nóra (egészségtudományok),DE,14,11,56,493,378,69,497,381,70,504,383
+10054291,Kovács Dóra (egészségtudományok),DE,9,8,13,382,296,18,382,296,18,382,296
+10054311,Tóth Szabolcs Péter /PhD Hallgató) (egészségtudomány),SE,0,0,2,0,0,4,0,0,4,0,0
+10054374,Rózsa Mónika (Mikrobiológia),SE,3,3,9,25,18,22,25,18,32,98,76
+10054513,Domonkos Norbert (egészségtudomány),SZTE,2,1,9,6,2,15,6,2,29,6,2
+10054515,Babarci Ágnes (oktató),SZTE,1,1,3,5,4,7,5,4,17,5,4
+10054546,"Bene Ágnes (közgazdaságtan,pszichológia)",DE,7,7,20,92,87,66,117,109,125,135,126
+10054607,Körtési Tamás (Neurobiológia),SZTE,13,12,18,524,431,36,524,431,47,527,434
+10054653,Takács Krisztina (Biológia),PTE,5,5,9,132,106,36,133,107,53,137,111
+10054669,Biró Edit Magdolna (Pszichológia),SZTE,3,3,4,32,28,7,137,105,7,160,126
+10054783,Bődör Zsuzsanna (egészségtudomány),PTE,0,0,0,0,0,1,0,0,4,0,0
+10054981,"Pandur Attila (Oktatás, Sürgősségi ellátás)",PTE,12,10,46,386,319,127,401,330,146,426,345
+10054987,Tóth Emese (Pancreas experimental Pancreatitis Pancreatology),DE,9,9,10,281,211,64,282,212,65,287,215
+10054990,Micskei Orsolya (pszichológia),DE,1,1,1,4,4,6,4,4,6,4,4
+10055064,Vágvölgyi-Sümegi Evelin (Idegtudomány),SZTE,5,4,10,54,46,17,54,46,19,54,46
+10055255,Lovas-Kiss Ádám (Biológia),DE,24,18,64,1568,920,77,1576,924,84,1657,1000
+10055264,Illés Amanda (klinikai szakpszichológus),DE,2,1,4,19,8,10,19,8,10,19,8
+10055337,Máthé Gábor (informatika),SE,1,1,1,16,15,1,16,15,1,24,23
+10055346,Káli - Lukács Éva (egészségtudomány),PTE,1,0,2,0,0,4,1,0,7,1,0
+10055363,Szanyi Szilárd (orvostudomány),SE,6,6,13,170,153,29,170,153,47,173,156
+10055364,Szöllősi Katalin (családgondozás),SE,4,4,8,52,49,17,53,49,29,54,50
+10055374,Talabér Júlia (Családgondozás),SE,4,4,6,69,68,18,70,69,28,83,82
+10055379,Ligetvári Roland (Egészségtudomány),PTE,4,3,6,42,39,35,42,39,36,43,39
+10055418,Zitás Éva (Bőrgyógyászat),SE,1,1,4,1,1,6,1,1,6,1,1
+10055446,Monostori Dóra (egészségtudomány),SZTE,3,3,8,17,11,57,18,11,89,24,13
+10055699,Kiss Gabriella (Gyógytornász-Fizioterapeuta),PTE,4,4,11,59,47,51,63,51,74,66,54
+10055705,Szilágyi Brigitta (Gyógytornász-Fizioterapeuta),PTE,9,8,24,266,226,56,267,227,62,276,233
+10055718,Schiszler Bence (Egészségtudományok),PTE,6,6,20,115,91,56,117,91,70,117,91
+10056712,"Téglás Tímea (Táplálkozástudomány, Sporttudomány)",SE,12,12,23,414,365,59,418,369,66,462,405
+10056951,Koren Dániel (élelmiszertudomány),SE,6,6,11,149,145,21,149,145,22,150,146
+10057038,"Sánta Tamás (Szociálpolitika, Szociológia, Szociális munka)",SZTE,0,0,8,0,0,18,0,0,18,1,1
+10057099,Szatmári Angelika (Egészségtudomány),SZTE,3,3,13,34,25,31,35,26,53,40,29
+10057355,Tóth Anikó Panna (Társadalomtudomány),DE,2,2,18,8,8,33,9,8,35,10,9
+10057386,Leindler Milán (evészavarok),SE,1,1,6,7,4,8,7,4,11,7,4
+10057434,Rádai Zoltán (biológia),DE,15,13,44,687,522,46,697,530,46,729,558
+10057481,Somogyi Edit (anyagcsere),SE,2,2,3,8,7,6,8,7,6,8,7
+10057495,Fekete Márta (egészség-gazdaságtan),SE,2,2,6,12,9,13,12,9,23,14,10
+10057499,"Szőllősi Gergő József (biostatisztika, epidemiológia)",DE,13,11,85,634,406,141,667,432,151,710,459
+10057571,Arany Zoltán (addiktológia),SE,1,1,2,0,0,27,1,1,63,2,2
+10057617,Balajthy Dániel (Pszichológia),DE,2,2,2,12,7,12,13,8,12,17,12
+10057644,Fábián Balázs (Pszichológia),DE,4,3,18,46,39,28,46,39,28,46,39
+10057857,"Elmer Diána (Egészségtudomány, Egészség-gazdaságtan)",PTE,6,5,39,113,84,298,169,118,320,170,119
+10057957,Németh Noémi (Egészségtudományi),PTE,6,5,24,210,182,188,244,196,203,246,198
+10057979,Simon András (Fizioterápia),SE,3,3,14,38,32,23,38,32,30,38,32
+10058007,Biszkuné Orosz Tóth Ildikó (munkaerő-piac),DE,0,0,1,0,0,3,0,0,3,0,0
+10058053,Finta Regina (Fizioterápia),SZTE,3,3,11,89,76,52,92,79,70,98,84
+10058060,Lukács Miklós (Palliatív ellátás),PTE,4,3,14,57,29,27,58,30,55,58,30
+10058129,Szilágyi Levente (Fizioterápia),SZTE,2,2,4,12,6,21,15,9,32,21,14
+10058260,Boruzs Klára (egészségügyi menedzsment),DE,9,7,30,255,172,47,256,172,55,282,195
+10058263,"Bányai Gábor (egészségügyi menedzsment, jogtudomány)",DE,6,5,23,102,83,36,103,84,42,109,90
+10058409,Lantos Zoltán (Közgazdaságtan),SE,6,4,27,65,46,58,70,49,148,84,63
+10058489,Bujdosó Orsolya (Az élelmiszer-szennyező anyagok egészség károsító hatásainak vizsgálata),DE,3,2,5,50,33,10,54,36,10,55,37
+10058522,Hal Melinda (Pszichológia),SE,2,2,8,18,13,18,18,13,23,19,14
+10058659,"Laczkó Levente (Filogenetika, Filogeográfia, Bioinformatika)",DE,14,12,56,531,381,93,535,385,100,545,394
+10058736,Cseri Karolina (Molekuláris biológia),DE,6,6,9,333,278,12,335,278,12,338,281
+10059372,"Fucskó Mónika (Szociálpolitika, Fogyatékosságtudomány)",DE,1,1,2,0,0,25,3,3,25,3,3
+10059509,Galvács Henrietta (Egészségtudományok),SE,3,2,15,20,15,32,46,19,61,46,19
+10059852,Kissné Erdélyi Gabriella (Egészségtudomány),SE,1,1,2,16,15,3,16,15,6,16,15
+10060097,Labancz Eszter (Egészségpszichológia),DE,3,3,4,23,21,11,23,21,11,28,26
+10060129,Kaszab Eszter (mikrobiológia),DE,12,9,79,504,363,101,513,369,103,515,371
+10060757,"Ujvárosy Dóra (Orvostudomány, sürgősségi)",DE,5,5,17,483,477,17,483,477,19,487,479
+10060835,Llanaj Erand (Epidemiologist),DE,10,10,19,649,610,24,650,611,25,785,732
+10060836,Werissa Nardos Abebe (népegészségügy),DE,4,4,7,108,86,9,108,86,9,110,88
+10060956,Pápai György (szakorvos),DE,2,2,7,21,15,7,21,15,7,21,15
+10060973,"Tóth György (oxyológia, katasztrófa medicina)",DE,0,0,12,0,0,16,0,0,18,0,0
+10060982,Horváthné Tóth Bettina (egészségtudomány),PTE,2,2,16,14,10,49,22,17,56,22,17
+10060984,Kiss Noémi (egészségtudomány),PTE,1,0,1,1,0,5,1,0,6,1,0
+10060994,Komáromy Márk (egészségtudomány),PTE,2,2,5,20,18,57,25,21,57,25,21
+10061476,Vatai Soma (neveléstudomány),DE,0,0,1,0,0,5,0,0,5,0,0
+10061654,"Hoffbauer Márk (Sport, sportgazdaság, marketing)",PTE,3,3,5,59,49,18,59,49,19,62,52
+10061702,Dakó Eszter (Dietetika),SE,2,2,9,8,7,23,10,8,29,10,8
+10061733,Simon-Pusztai Dorina Erzsébet (Egészségtudomány),PTE,8,7,19,178,112,51,197,117,53,197,117
+10061751,Sipos Dávid (Egészségtudományok),PTE,16,15,63,879,795,131,890,802,138,924,827
+10061786,Pikó Péter (Népegészségügy),DE,14,10,57,569,373,98,576,377,99,592,390
+10061891,Freihat Omar (Egészségtudomány),PTE,10,10,18,456,437,25,457,437,26,460,440
+10061939,Vásárhelyi-Nagy Ildikó (Okleveles fizioterapeuta),SE,4,4,10,25,23,25,25,23,33,26,24
+10062002,Shenker-Horváth Kinga (Dietetika),SE,3,3,18,28,12,50,28,12,63,28,12
+10062058,Mazzag Kitti (Egészségtudomány),PTE,2,1,5,19,18,42,26,19,45,26,19
+10062176,Pándics Tamás (Közegészségügy),SE,17,15,65,979,801,165,981,802,186,1049,858
+10062283,Csöndör Éva (Egészségtudományok),PTE,3,3,7,35,34,34,35,34,34,35,34
+10062284,Fekete Zita (klinikai szakpszichológia),DE,9,9,23,335,303,35,338,305,36,344,311
+10062358,Mihályné Hidvégi Márta (Ápolástan),SE,0,0,2,0,0,5,0,0,10,0,0
+10062484,Toma Andrea (egészségtudományok),SE,3,3,6,26,23,24,35,24,32,36,25
+10062574,Arnold Petra (szociológia),SE,9,8,30,462,364,143,530,414,172,624,487
+10062599,Tardi Péter (Gyógytorna-Fizioterápia),PTE,8,7,33,163,127,92,191,155,94,196,159
+10062659,"Józsa Tamás (klinikai szakpszichológus, családterapeuta)",DE,2,2,25,10,9,60,10,9,70,10,9
+10062759,Gitta Stefánia (Fizioterápia),PTE,4,4,11,83,77,19,106,100,21,111,105
+10063357,Horváth Ágnes (Fordítástudomány),SE,5,3,9,72,53,30,85,59,56,87,59
+10063711,Kopitkó Csaba (Aneszteziológia és intenzív terápia),SE,7,6,18,144,115,27,145,116,35,377,257
+10063845,Vékony Blanka (Dietetika),SE,2,1,11,7,3,18,9,3,31,9,3
+10063870,Paulikné Varga Barbara (Egészségügy),DE,4,3,4,14,12,30,53,41,34,57,44
+10063918,Vágási Anna (Táplálkozástudomány),PTE,0,0,1,0,0,1,0,0,1,0,0
+10063966,Misi Adelina (Ápolás),SE,0,0,0,0,0,1,0,0,4,0,0
+10064067,Bánfai-Csonka Henrietta (Sürgősségi betegellátás),PTE,11,10,42,430,341,130,448,350,149,471,368
+10064290,Iski Gabriella (háziorvostan),DE,3,3,9,74,56,11,74,56,11,76,57
+10064386,Bakó Pál (Ápolás),SZTE,0,0,0,0,0,2,0,0,19,0,0
+10064553,Szalóczy Nóra (Egészségszociológia),SE,1,1,4,2,1,10,2,1,42,2,1
+10064622,Kedves András (Onkoradiológia),PTE,7,7,16,193,153,54,203,160,59,222,171
+10064649,Szabó Zoltán Tamás (Sporttudomány),PTE,2,2,5,12,7,22,15,9,31,17,9
+10064750,Masa Andrea (egészségtudomány),SZTE,3,2,7,22,18,22,24,20,27,29,21
+10064752,Szabó-Laboda Adrienn (egészségtudomány),SZTE,0,0,0,0,0,1,0,0,7,0,0
+10064772,Far Gabriella (egészségtudományok),PTE,1,1,2,22,22,28,24,24,29,24,24
+10064921,Glózik Ágnes (Ápolástudomány),SZTE,0,0,1,0,0,2,0,0,12,0,0
+10064923,Gyuris László (Fizioterápia),SZTE,1,0,2,1,0,4,1,0,4,1,0
+10064980,Amer Faten (Egészségtudományi),PTE,9,8,23,419,351,44,420,351,44,430,360
+10064981,Barreto Andrade Diego Micael (Health science),PTE,6,6,8,87,84,33,88,84,34,88,84
+10065301,Zsenák István (Biomechanika),PTE,1,1,7,13,11,11,14,11,12,14,11
+10065791,Kristóf-Varga Erika (Egészségtudomány),SZTE,1,1,2,7,3,13,7,3,16,7,3
+10065856,Menczel Zsuzsa (Pszichológus),SE,4,3,9,26,19,22,34,23,23,38,25
+10065914,Király Bence (sport-fizioterápia),PTE,2,2,9,13,7,27,16,8,30,16,8
+10066066,Csernák Gabriella (Egészségtudomány),PTE,2,1,7,3,3,32,6,3,34,6,3
+10066133,Hartungné Somlai Eszter (élettan),PTE,4,4,6,37,26,10,37,26,10,38,27
+10066138,"Bodor Zsanett (élelmiszertudomány, dietetika)",SE,17,16,39,763,657,118,773,664,124,777,667
+10066217,Stromájer Gábor Pál (egészségtudomány),PTE,4,4,12,81,79,17,81,79,18,88,85
+10066276,Csanaky Lilla (táplálkozástudományi szakember),PTE,1,1,4,4,3,12,4,3,12,7,6
+10066504,Poráczkiné Pálinkás Anita (Egészségtudományok),DE,10,8,23,205,130,26,205,130,27,215,135
+10067081,"Biró Barbara (Táplálkozástudomány, Élelmiszertudomány)",SE,5,4,13,258,248,28,258,248,28,261,251
+10067241,Csikai Enikő (Egészségpszichológus),DE,2,2,3,7,6,14,7,6,14,7,6
+10067244,Sándor Alexandra (Egészségpszichológia),DE,4,4,5,113,109,13,114,110,13,115,111
+10067612,Gyócsiné Varga Zsófia (Egészségtudományok),PTE,0,0,5,0,0,17,0,0,17,1,0
+10068160,Freytag Csongor (Molekuláris biológia (növény biológia)),DE,9,7,31,289,199,66,290,200,75,292,202
+10068439,Nagy-Pénzes Gabriella (egészségfejlesztés),DE,4,4,9,155,148,18,155,148,19,160,153
+10068455,"Akinsolu Folahanmi Tomiwa (Megelőző orvostan, társadalomegészségtan)",DE,2,2,3,57,55,3,57,55,3,58,56
+10068462,Barth Anita (Ápolástudomány és Integratív Egészségtudomány),DE,6,5,13,86,65,42,93,71,43,98,73
+10068514,Rusznyák Ágnes (gyógyszerész),DE,11,10,24,606,534,25,606,534,25,614,542
+10068532,"Ferkai Luca Anna (mentőtiszt, egészségügy)",PTE,5,4,12,74,61,21,74,61,21,74,61
+10068538,Lukács-Horváth Marianna,PTE,1,1,3,8,5,6,8,5,6,10,7
+10068540,Füredi Gábor (Egészségtudomány),PTE,3,3,5,35,34,13,35,34,13,35,34
+10068543,Tóth Balázs (mentőtiszt),PTE,2,2,9,6,5,20,7,5,26,7,5
+10068545,Varga Bernadett (ápolás),PTE,4,4,12,79,67,27,80,68,28,87,75
+10068547,Berta Gábor (Egészségtudomány),PTE,0,0,1,0,0,6,0,0,6,0,0
+10068558,"Juhász Oszkár Mátyás (Biológus, molekuláris-, immun-, mikrobiológia)",PTE,1,1,1,1,1,1,1,1,3,1,1
+10068561,Bornemisza Ágnes Yvette (védőnő és prevenció),PTE,3,2,9,23,15,25,23,15,27,37,28
+10068576,Németh - Gyenese Vivien (egészségtudomány),PTE,1,1,9,1,0,28,4,3,32,4,3
+10068582,Madarász Ildikó (sebészet),PTE,2,1,7,3,3,31,7,4,33,7,4
+10068585,"Horváth Balázs (Mentőtiszt, Egészségügy)",PTE,2,2,8,32,25,16,32,25,23,32,25
+10068613,Rozmann Nóra (ápolástudomány),PTE,7,6,34,186,146,62,203,149,65,204,150
+10068617,Tóthné Rádai Viktória (szakoktató),PTE,0,0,1,0,0,3,0,0,3,0,0
+10068676,Tóth Lívia (Egészségtudományok),PTE,5,5,15,126,120,34,126,120,36,126,120
+10068697,Illyés- Kovács Anita (pedagógia),PTE,1,1,2,13,10,6,14,11,6,14,11
+10068863,Bencze Zsuzsa (fogorvos),DE,4,4,4,183,183,6,183,183,6,186,186
+10068908,Sántics-Kajos Luca Fanni (Egészségtudományok),PTE,5,4,30,87,63,260,100,64,300,101,65
+10068966,Staller Judit (ápolástan),SE,2,1,9,11,10,14,11,10,15,11,10
+10069018,Váradi Zsuzsanna (orvosi tudományok),DE,1,1,1,15,14,1,15,14,1,15,14
+10069106,Zrínyi Miklós (Ápolástudomány),PTE,14,13,80,739,634,168,803,662,173,833,688
+10069214,Alföldi Zoltán (Pszichofiziológia),PTE,7,6,38,120,79,87,122,79,108,139,91
+10069298,Széll Róbert Ferenc (orvos),DE,3,3,4,22,21,14,22,21,14,23,22
+10069608,Tisza Boglárka Bernadett (Táplálkozástudomány és Dietetika),PTE,3,2,14,28,25,44,29,26,49,42,39
+10069732,Kovács Andrea (dysphagia),SE,3,2,12,17,13,21,21,15,22,21,15
+10069835,"Polgár Annamária (dietetika, táplálkozástudomàny)",SE,2,1,4,11,6,6,11,6,6,11,6
+10070170,Musch János (Sürgősségi betegellátás),PTE,5,3,12,40,21,36,52,26,40,52,26
+10070179,Gellén Henrietta Orsolya (egészségtudomány),PTE,1,1,2,6,6,4,6,6,9,6,6
+10070210,"Dinnyés Katalin Julianna (neveléstudomány, egészségtudomány)",SZTE,2,2,10,8,7,112,14,11,126,24,16
+10070541,Harsha Nouh (Public Health),DE,5,5,9,66,52,9,66,52,9,71,55
+10070548,Trpkovici Melinda (pszichológia),PTE,5,5,8,95,88,30,95,88,35,101,93
+10070749,Vereczkei Zsófia (Dietetika),PTE,5,4,11,110,95,26,112,96,27,112,96
+10070819,"Doma Valentina (Dietetika, Táplálkozástudomány )",PTE,1,1,4,3,3,5,3,3,5,3,3
+10070861,Ozsvárt Barbara (mentőtiszt),SE,2,2,5,8,8,10,8,8,11,8,8
+10071009,Vámosiné Balla Petra (társadalomtudományok),DE,3,3,3,37,24,21,42,25,21,42,25
+10071353,Telek Laura (Fizioterápia),PTE,1,1,2,1,0,5,2,1,5,2,1
+10071442,Sugár Miklós (MSc ápoló),PTE,3,3,10,33,28,19,33,28,20,33,28
+10071443,Inhoff Edina (szakoktató),PTE,1,1,1,0,0,4,1,1,4,1,1
+10071447,Károlyi Tímea (BSc Ápoló),PTE,1,1,3,3,3,4,3,3,4,3,3
+10071457,Tumpek Nikolett (Fizioterápia),PTE,1,1,8,6,3,24,8,5,29,8,5
+10071461,Papp Zsófia (gyógytorna),PTE,1,1,1,1,0,5,3,2,5,3,2
+10072173,"Grasselly Magdolna (csecsemő-gyermekgyógyász, neonatalógus)",PTE,4,4,15,46,44,24,46,44,25,49,47
+10072461,Kántor Márk (Élettan),SE,0,0,2,0,0,4,0,0,21,0,0
+10072682,Komolafe Cinderella (szociológia),SE,3,3,19,39,31,27,40,31,28,43,34
+10072693,Pónusz-Kovács Dalma (egészségtudomány),PTE,5,4,18,65,55,142,68,56,168,68,56
+10072748,Libicki Éva (Egészségszociológia),DE,3,3,7,37,28,12,37,28,12,39,30
+10073276,Kinczel Antonia (Szabadidősport és rekreáció),DE,9,8,30,215,189,56,226,200,69,232,206
+10073324,Novák Pál (e-sport jog),PTE,2,2,9,43,39,14,43,39,18,46,42
+10073603,Szép Hedvig (Szép Hedvig),PTE,1,1,6,1,0,19,4,2,20,4,2
+10073655,Preiner Szimonetta,PTE,1,1,4,1,0,11,2,1,11,2,1
+10073739,Galambosi Rebeka (dietetikus),PTE,0,0,1,0,0,6,0,0,6,0,0
+10073847,Rozner Klaudia,PTE,2,1,1,2,2,11,6,5,12,6,5
+10074016,Soós Imre (sporttudomány),PTE,4,3,12,76,58,39,76,58,48,88,67
+10074063,"Gyombolai Zsigmond (geriátria, egészségtudományok)",SE,3,3,10,22,18,10,22,18,12,22,18
+10074245,Derkács Evelin Andrea (sporttudomány),PTE,4,3,11,81,74,47,83,74,47,84,74
+10074319,Kasza Blanka Bernadett (Fizioterápia),SZTE,2,1,9,10,7,22,10,7,36,10,7
+10074405,Fehér Edit (Egészségtudomány),DE,0,0,0,0,0,2,0,0,2,0,0
+10074448,"Murtaza Shah Ali (human resource management, organization sciences)",DE,9,9,22,797,772,24,799,774,24,805,780
+10074492,Barabás Ágota (egészségtudományi),DE,2,2,8,9,5,31,12,7,31,14,7
+10074515,Palkovics Krisztina (egészségtudományok),PTE,2,1,5,3,2,54,11,5,54,11,5
+10074529,Molnárné Grestyák Anita Katalin (egészségtudományok),DE,2,2,7,9,5,28,16,7,34,18,7
+10074789,Horváth Barbara (Egészségtudomány),PTE,0,0,1,0,0,4,0,0,4,0,0
+10074796,Hulman Anita (Egészségtudományok),PTE,3,3,12,25,24,31,25,24,35,25,24
+10074833,Árok Pálma Diána (Egészségtudományok),PTE,1,1,5,5,2,5,5,2,5,5,2
+10074844,Stomp Ágnes (Gazdálkodás - és szervezéstudomány),DE,2,1,4,8,3,12,13,4,12,13,4
+10074854,Nagy Vivien (Élelmiszertudományok),DE,3,3,8,88,88,42,88,88,44,88,88
+10075022,Lovas Szabolcs (Munkaegészségtan),DE,5,5,11,249,234,17,249,234,17,249,234
+10075047,Kiss-Bálványossy Eszter (fizioterápia),SE,1,1,10,1,1,27,3,3,39,3,3
+10075137,Priskin Gábor (Szakoktató),PTE,2,2,10,6,5,18,6,5,27,6,5
+10075146,Seregély Beáta (Biomechanika),SE,1,1,10,2,1,17,2,1,21,8,6
+10075201,Néninger Tibor,SE,2,2,4,7,7,4,7,7,4,7,7
+10075208,Al-Tammemi Ala'a B. (Egészségtudományok),DE,19,15,27,2048,1684,29,2087,1714,29,2120,1747
+10075443,Vass Zsolt (Fiziológia),SE,4,4,10,85,74,19,85,74,26,85,74
+10076495,Szántóri Patricia (Táplálkozástudomány és dietetika),PTE,2,1,3,8,6,44,9,6,44,9,6
+10076770,Mohseni Negar (egészségtudomány),SE,1,1,1,22,21,1,22,21,1,25,24
+10076799,Mészáros Mária (Sejtbiológia),DE,14,14,22,901,773,28,901,773,35,949,821
+10076829,Tóth Dalma (Szociológia),DE,1,1,17,1,1,43,1,1,49,1,1
+10077225,Kóró Melinda (Dietetika),PTE,1,1,2,6,6,14,6,6,14,6,6
+10077235,Szőllősi Lili (nyelvészet),SE,1,1,1,0,0,2,4,1,3,4,1
+10077576,Sonkodi Balázs (Orvosi tudományok),PTE,15,8,44,622,293,54,635,293,56,641,297
+10078266,Kubik Anna Zsófia (gyógytornász),SE,2,2,11,14,10,13,14,10,16,14,10
+10078285,"Ostojic Sergej (egészségtudomány, anyagcsere, táplálás, mitokondrium)",PTE,41,35,309,8536,6150,370,8754,6301,382,26337,21890
+10078644,Fidrus Eszter (biotechnológus),DE,7,6,12,172,144,20,172,144,20,173,145
+10078731,Mózes Noémi (egészségtudomány/táplálkozástudomány/epidemiológia),SE,7,6,19,453,249,47,455,249,56,466,257
+10078732,"Miszlai Péter (állam- és jogtudomány, szociális munka)",SZTE,0,0,2,0,0,9,0,0,21,2,2
+10078888,Németh Mariann (Neurogén diszfágiák),SE,2,1,7,9,5,32,9,5,34,10,5
+10079053,Frank Eszter Anita (dietetikus),PTE,2,2,2,67,66,16,68,66,16,68,66
+10079382,Pergel Mónika (Dietetika),PTE,1,1,1,0,0,16,1,1,16,1,1
+10079572,Tóth Vivien,PTE,2,2,2,86,85,8,86,85,8,86,85
+10079682,Kocsis Éva (egészségtudomány/táplálkozástudomány/epidemiológia),SE,3,3,7,15,11,14,15,11,15,16,12
+10079720,"Orbán Attila Dénes (Egészségtudomány, közgazdaságtan)",PTE,0,0,1,0,0,13,0,0,13,0,0
+10079722,Tóth Dorottya (sporttudomány),PTE,1,1,7,2,2,14,2,2,14,2,2
+10079732,"Antal Árpád (egészségtudomány, jogász)",PTE,0,0,1,0,0,20,0,0,23,0,0
+10079774,Erőss Edina (Orvosi tudományok),PTE,2,1,3,19,12,9,19,12,10,19,12
+10079870,Horváth Éva (Ápolástudomány),PTE,5,5,9,124,118,22,124,118,22,124,118
+10080310,"Csuhai Éva Anett (Fizioterápia, Népegészségügy, Egészségtudomány)",DE,2,2,3,20,19,3,20,19,3,20,19
+10080428,Hegedűs  Réka Dóra  (Hallgató),DE,0,0,0,0,0,1,0,0,1,0,0
+10080645,Tokodi Attila Csaba (ápolástudomány),SZTE,1,1,1,2,2,1,2,2,1,2,2
+10080885,Oltványi Beáta (Ápolástudomány),SZTE,0,0,1,0,0,2,0,0,8,0,0
+10080889,Vass Ivett (Egészségtudományok),SZTE,0,0,0,0,0,1,0,0,4,0,0
+10081084,"Éliás Anna Júlia (Dietetika, Táplálkozástudomány)",SE,3,3,8,113,107,13,116,109,14,116,109
+10081468,Nánási Anna (háziorvos),DE,8,7,15,393,330,18,393,330,27,450,370
+10081656,"Tóth Kitti (Egészségtudomány, informatika)",DE,4,3,5,17,11,21,37,27,24,38,28
+10081661,Zakor-Broda Rita (társadalomtudomány),DE,1,1,4,10,4,14,10,4,14,10,4
+10081755,Pintér Márton (Egészségtudomány),PTE,4,4,10,43,37,25,43,37,25,43,37
+10081780,Meleg Sándor Zsolt (Szociális munka),SZTE,2,1,16,14,6,24,14,6,47,17,9
+10081863,Helmeczi Gabriella (Egészségtudományok),DE,2,2,8,4,3,29,41,31,42,43,31
+10082042,"József Tibor (laboratóriumi diagnosztika, egészségtudomány, gyógyszertudomány, in vitro fertilizáció)",PTE,2,2,4,19,19,11,19,19,12,19,19
+10082379,Chrenkó Máté (Fizioterápia),SE,0,0,2,0,0,9,0,0,12,0,0
+10082528,Czakó Dorina Evelin (Gyógytorna-Fizioterápia),PTE,1,1,1,1,1,9,1,1,9,1,1
+10082552,"Gáll Tibor (egészségügyi menedzsment, epidemiológia, egészségügyi informatika)",DE,3,3,10,296,256,13,296,256,15,297,257
+10082633,Szabó Ágnes (általános orvos),SE,1,1,1,15,15,1,15,15,1,15,15
+10083140,"Páll Gabriella (gyermekorvos, allergológus)",SE,4,4,20,79,69,44,83,72,57,219,169
+10083446,Ratku Balázs,DE,5,3,12,83,66,17,83,66,18,83,66
+10083759,Kozmann Krisztina (Egészségtudomány),PTE,1,1,3,1,1,30,1,1,34,1,1
+10083826,Szerb Katalin (Egészségtudomány),PTE,1,1,3,4,4,17,4,4,17,4,4
+10083857,Máté Olivia (Táplálkozástudomány),PTE,1,1,1,24,23,8,24,23,8,24,23
+10083878,Müller Henriett (dietetikus),PTE,1,1,2,11,11,9,11,11,9,11,11
+10083959,"Nagy Tamás (aneszteziológia, sürgősségi ellátás)",SE,1,1,3,6,4,3,6,4,4,35,27
+10084106,Fábián János Krisztián (Nukleáris medicina),PTE,2,2,2,10,8,4,12,9,5,12,9
+10084126,"Lábiscsák-Erdélyi Zsuzsa (gyógytornász, népegészségügyi szakember)",DE,2,2,5,13,13,7,13,13,7,13,13
+10084528,"Bartos Krisztina (élelmezés menedzsment, dietetika)",SE,1,1,5,1,1,7,1,1,7,1,1
+10084559,"Besenyei Blanka (Gyógytornász-fizioterapeuta, Okleves rehabilitációs szakember)",DE,0,0,1,0,0,9,0,0,9,0,0
+10084688,Torma A (Dietetika),SE,1,1,1,10,10,1,10,10,1,10,10
+10084689,Virág Anikó (Fizioterápia),SE,2,2,4,7,5,4,7,5,4,7,5
+10084755,"Santoso Cornelia Melinda Adi (Health Science, Public Health)",DE,7,7,17,249,236,17,249,236,18,261,245
+10084756,Erdélyi Attila (egészségtudomány),PTE,3,3,3,72,68,4,72,68,4,76,72
+10084897,Major Gyöngyi (egészségtudomány),DE,1,1,2,1,1,23,6,5,24,6,5
+10084989,"Pázmány Viktória (gyógypedagógia, neveléstudomány)",DE,2,1,8,7,3,19,8,3,19,10,3
+10085022,"Bucsku Mária (Gyógytornász-fizioterapeuta, Okleveles Rehabilitációs Szakember)",DE,0,0,3,0,0,9,0,0,9,0,0
+10085052,Salamon András (egészségtudomány),PTE,1,1,5,1,1,16,1,1,19,1,1
+10085103,Jakab Áron Csaba (Egészségügyi menedzsment),PTE,0,0,0,0,0,9,0,0,10,0,0
+10085104,László Olga (Egészségtudomány Határterületei),PTE,0,0,0,0,0,3,0,0,3,0,0
+10085136,Pinczker Veronika (Gyógytorna-Fizioterápia),PTE,1,1,1,1,1,3,1,1,3,1,1
+10085142,Széphelyi Klaudia (egészségtudományok),PTE,3,3,7,42,29,14,42,29,14,46,33
+10085143,Abrán Hunor (Egészségtudomány ; Szülészet és Nőgyógyászat),PTE,1,1,1,7,1,2,7,1,2,7,1
+10085206,Őri Adrienn (egészségügyi jog),DE,2,2,17,11,5,17,11,5,17,12,6
+10085438,Wolf Gabriella (Fizioterápia),SE,1,1,1,4,4,3,4,4,4,4,4
+10085474,Tóth-Jova Erzsébet (Fizioterápia),SE,0,0,1,0,0,6,0,0,9,0,0
+10085499,Osvald Anna (egészségtudomány),PTE,0,0,2,0,0,2,0,0,2,0,0
+10085649,Dózsa-Juhász Olívia (Női egészség és fizikai aktivitás),PTE,3,3,8,65,54,18,66,55,26,66,55
+10085666,Fodor Amelita (informatikai tudományok),SE,1,1,3,2,2,9,3,3,12,3,3
+10085683,Szentendrey Kinga-Melinda (Sürgősség),PTE,0,0,1,0,0,15,0,0,15,0,0
+10085728,Juhász Anna Evelin (Dietetika),SE,3,3,7,245,237,11,246,238,11,246,238
+10085747,Demissie Esayas Degago (Workplace Incivility),DE,3,3,14,32,32,16,32,32,21,33,33
+10085751,Koech Daniel Kibet (Internationalization Strategies and Globalization),DE,2,2,11,20,20,13,20,20,14,20,20
+10085928,Kovács-Szabó Zsófia (fizioterápia),PTE,2,2,8,10,7,20,10,7,23,10,7
+10086018,Budai Bettina Csilla (Semmelweis Egyetem),SE,3,3,7,39,35,12,39,35,15,54,45
+10086060,Déli Éva Katalin (Idegtudomány),DE,4,4,13,83,62,21,83,62,22,83,62
+10086080,Stumpf-Tamás Ivett (gerontológia),DE,1,1,5,0,0,11,3,3,13,3,3
+10086696,Andorfi Tamás (Optometria),SE,1,1,2,16,16,2,16,16,4,17,16
+10086802,Bata Róbert (Egészségügyi Informatika),DE,2,2,10,26,19,12,27,20,12,27,20
+10086872,"Ráczné Kárpáti Márta (koraszülöttség, eltérő fejlődésű gyerekek, kortárskapcsolatok gyermekkorban)",DE,0,0,2,0,0,7,0,0,7,0,0
+10087056,Sándor Krisztina (Egészségügyi rehabilitáció),SE,1,1,7,1,1,42,3,3,44,3,3
+10087406,"Eszteri-Regős Renáta (sürgősségi betegellátás, ACS ellátása)",PTE,0,0,1,0,0,1,0,0,1,0,0
+10087413,Bogár Bence (Oxyológia),PTE,2,2,7,26,26,13,26,26,17,29,29
+10087571,"Szabó-Kóra Szilvia (Egészségtudomány, Űrtudomány, Orvostudomány)",SZTE,4,3,15,53,37,29,53,37,32,56,40
+10088015,Krizalkovicová Zuzana (fizioterápia),PTE,2,2,3,20,17,8,20,17,10,22,18
+10088339,Appl Petra (Egészségtudomány),PTE,0,0,1,0,0,5,0,0,5,0,0
+10088413,Kovács Eszter (Háziorvostan),DE,3,3,8,23,13,9,23,13,11,24,14
+10088785,Romvári Vivien (táplálkozástudomány),SE,1,1,1,29,24,1,29,24,1,29,24
+10088811,"Polacsek Lajos László (szociális munka, mentálhigiéné, kulturális és vizuális antropológia, művészet terápia, vizuális kultúra,)",SZTE,1,1,1,2,2,3,2,2,3,2,2
+10088991,Trefán László (alkalmazott statisztika),DE,12,11,22,369,340,23,369,340,24,369,340
+10088999,Bogdán Patrik Márió (Egészségtudományok),PTE,2,2,5,10,9,23,10,9,25,10,9
+10089715,Okore Lavender Awino (STRATEGIC STAKEHOLDER MANAGEMENT),DE,2,2,7,12,12,10,12,12,10,12,12
+10089804,"Beregi Tamás (fizikai aktivitás, életminőség)",PTE,2,1,3,7,6,10,7,6,10,7,6
+10089828,Kovács Bettina (Egészségtudományok),PTE,4,3,11,40,34,107,42,34,128,42,34
+10089851,"Pataki Jenifer (dietetika, epidemiológia)",DE,4,4,9,30,25,11,30,25,11,30,25
+10089938,Erdősi Petra (Egészségtudomány),PTE,2,1,3,6,4,20,6,4,21,6,4
+10089945,Bogdán Kinga (Egészségtudomány),PTE,1,1,2,1,1,2,1,1,2,1,1
+10089961,Pap Enikő Margit (Táplálkozástudományok),PTE,0,0,0,0,0,5,0,0,6,0,0
+10090193,Diószeghy Sz. Kristóf (pszichológia - egzisztenciális pszichológia),SE,1,1,1,5,5,1,5,5,1,7,7
+10090273,Nagy Gyula Jozsef (Egészségügyi management),PTE,1,1,3,1,1,13,1,1,15,1,1
+10090350,Keresztesy Veronika (fizioterápia),PTE,0,0,1,0,0,6,0,0,6,0,0
+10090505,Vas-Tifán Attila (Egészségtudomány Határterületei),PTE,0,0,4,0,0,11,0,0,11,0,0
+10090587,Havelda Luca (klinikai dietetika),SE,3,3,4,38,35,5,38,35,8,49,44
+10090754,Abid Hussein (Laboratory diagnostics),PTE,2,2,6,8,6,8,8,6,8,8,6
+10090792,Péter Fruzsina (Táplálkozástudomány),PTE,0,0,3,0,0,20,0,0,21,0,0
+10090840,"Ghanem Amr (fogászat, epidemiológia, biostatisztika)",DE,9,8,45,199,155,52,221,174,53,223,176
+10090917,Pető Dániel (Oxyologia),PTE,2,2,4,26,26,6,26,26,6,26,26
+10090921,Horváth Boglárka (gyógytorna),PTE,0,0,0,0,0,4,0,0,4,0,0
+10090922,Kiss Zsoltné (védőnői),PTE,0,0,0,0,0,1,0,0,1,0,0
+10090929,Kulcsár Olívia (Dietetika),PTE,0,0,3,0,0,12,0,0,12,0,0
+10091035,Horváth-Pápai Anna (Aerobic pszichoszomatikus és fiziológiai hatásainak vizsgálata),PTE,2,1,8,10,6,26,10,6,30,11,7
+10092635,Beták Orsolya (Gyógytorna-fizioterápia),SZTE,1,1,2,12,8,5,13,8,8,13,8
+10093442,Varga Loretta (Közegészségtudomány),SE,1,1,2,2,1,4,2,1,4,2,1
+10093541,Szabó Roland Gergő (ápolástudomány),SZTE,2,1,3,6,2,3,6,2,3,6,2
+10093598,Nagyné Lengyel Emese (pszichológia),DE,0,0,3,0,0,9,0,0,14,0,0
+10094248,Dominek-Hajdu Zsófia (egészségtudomány),SE,1,1,1,1,1,1,1,1,1,1,1
+10094523,"Gulyás Judit (Dentálhigiénia, pszichológia)",SZTE,1,1,3,0,0,10,1,1,10,1,1
+10094693,"Gyenes Gábor (Epidemiológia, Orvosi szaknyelv)",SE,4,2,12,47,16,52,68,20,52,69,21
+10094906,Semánová Csilla (Egészségtudományok),DE,7,6,9,380,331,10,380,331,25,6810,5736
+10095559,"Kiss Stella Tímea (Élettan, Transzlációs medicina)",SE,1,1,2,11,7,3,11,7,3,11,7
+10095702,Nguyen Minh Chau (Public health),DE,5,4,9,104,99,9,104,99,10,105,100
+10095846,Magyari Izabella (Dietetika),DE,0,0,1,0,0,1,0,0,1,0,0
+10095852,"Soloh Anaam (ETK MSc - Orvostudomány, physiotherapy)",PTE,1,1,3,7,7,6,7,7,6,7,7
+10095941,"Kis-György Rita (Dentálhigiénia, Epidemiológia)",SZTE,1,1,4,19,18,10,19,18,13,19,18
+10096171,"Horváthné Kónya Erzsébet (ápolástan, gyakorlati oktatás, AI)",SE,2,1,4,12,9,13,13,9,22,13,9
+10096228,Festő Blanka (Pszichológia),SZTE,1,1,2,4,2,2,4,2,2,4,2
+10096230,Rekenyi Viktor (háziorvostan),DE,3,3,9,178,173,14,179,174,19,208,203
+10096231,Szepesi Csongor István (Háziorvostan),DE,2,1,5,6,5,5,6,5,9,7,6
+10096779,Farkas Valéria (Kiterjesztett hatáskörű MSc ápoló),SE,1,1,1,4,4,1,4,4,1,4,4
+10097026,Bátori Liza (Onkológiai betegek ellátása az alapellátásban),DE,0,0,0,0,0,2,0,0,2,0,0
+10097050,Óvári Annamária (egészségtudományok),PTE,0,0,0,0,0,4,0,0,4,0,0
+10097318,Mészáros Gabriella (Interdiszciplináris alkalmazott egészségtudományok),SE,8,8,12,506,432,21,521,446,28,529,454
+10097482,Besbes Maha (Health sciences),PTE,1,1,7,5,4,10,5,4,11,5,4
+10097484,"Tampu Ferenc (történelem, könyvtártudomány)",SE,1,1,5,1,1,13,6,6,13,6,6
+10098022,Fülöp Enikő (Egészségtudományok),PTE,0,0,0,0,0,9,0,0,10,0,0
+10098086,Járai Dóra Anna (Táplálkozástudomány),SE,1,1,3,5,5,4,6,5,4,6,5
+10098324,Ulambayar Battamir (epidemiology of non-communicable diseases),DE,5,4,25,58,41,27,78,58,27,78,58
+10098420,"Arndt Brigitta (gyógytorna, fizioterápia)",SE,1,1,5,2,1,6,2,1,7,2,1
+10098534,Mezei András Attila (Egészségtudományok),PTE,0,0,0,0,0,6,0,0,6,0,0
+10098647,Decker Szonja (Egészségtudomány),SE,1,1,1,10,9,2,10,9,2,10,9
+10098657,Friedli Éva (egészségtudomány),PTE,1,1,2,1,1,7,1,1,7,1,1
+10098955,Naseem Waqas (Public Health),DE,2,2,5,13,12,5,13,12,6,13,12
+10099328,"Békési Tímea (addiktológia, néprajz)",SE,3,3,12,11,5,28,38,18,43,56,30
+10099434,Azhar Syed Hanzila (Public Health),DE,1,1,1,4,2,1,4,2,1,4,2
+10099981,"Pilling Róbert (dietetika, táplálkozástudomány)",SE,1,1,6,3,3,20,3,3,20,4,3
+10099999,Kovács Zita (gyógytornász-fizioterapeuta),SZTE,1,1,3,6,5,8,6,5,14,6,5
+10100333,"Buzgó Lilla (Antimikrobiális rezisztencia, mikrobiológia, infekció kontroll)",DE,2,2,4,20,19,21,20,19,21,20,19
+10100336,Simon Viktor (Egészségtudomány),SE,1,1,5,32,30,6,32,30,7,32,30
+10100394,Lehotai Alexa Kata (dietetikus),SE,0,0,1,0,0,1,0,0,1,0,0
+10100901,Elsayed Ahmed (Physiotherapy),SE,1,1,3,3,3,3,3,3,3,3,3
+10100944,Nagy Zoltán (Környezeti kockázatérzékelés),SE,0,0,3,0,0,3,0,0,3,0,0
+10101221,"Kondor Mariann (Egészségtudomány, oktatás)",SE,1,0,1,3,0,1,3,0,1,3,0
+10101537,"Kovács Luca (Egészségtudomány, Egészség-gazdaságtan)",PTE,0,0,0,0,0,6,0,0,9,0,0
+10101614,Guzicki Cordula Azucséna (radiográfus),PTE,0,0,0,0,0,1,0,0,1,0,0
+10101621,Pozsgai Lilla,SE,1,0,2,2,0,2,2,0,2,2,0
+10101786,Földvári-Nagy Kincső Csepke (biológia),SE,2,2,5,52,49,6,52,49,7,52,49
+10101843,Tóth Larissza (rekreáció),PTE,1,1,3,2,2,5,2,2,5,2,2
+10102712,Szigethy Endre (Epidemiológia),DE,5,5,12,176,127,16,176,127,16,180,130
+10103045,"Füzesi Daniella (Kardiológiai fizioterápia, neurológiai fizioterápia)",PTE,0,0,3,0,0,6,0,0,6,0,0
+10103072,Ackermann Anita Lilla (Fizioterápia- és Sporttudományok),PTE,0,0,1,0,0,6,0,0,6,0,0
+10103097,Zou Zhenyu (Egészségtudomány),SE,0,0,3,0,0,3,0,0,3,0,0
+10103441,Fuchs Hanna (Betegedukáció az endometriosis témakörében),PTE,0,0,0,0,0,2,0,0,2,0,0
+10104966,Csák Réka Borbála (Jog),SE,0,0,0,0,0,1,0,0,1,0,0
+10105220,"Potoniec Zsófia (Betegséggel élő, speciális diétát igénylő sportolók)",SE,0,0,1,0,0,1,0,0,1,0,0
+10107280,Bőkényné Tóth Renáta (Biológia),DE,1,1,6,4,3,13,4,3,13,4,3
