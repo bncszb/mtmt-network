@@ -23,8 +23,8 @@ Minden ábra három méretben, 16:9 arányban, 200 dpi:
 | `09_brokerek.png` | A legnagyobb közöttiségű szerzők |
 | `10_brokerek_halozaton.png` | A brókerek helye a közös hálózatban |
 | `11_brokerek_kiesese.png` | Brókerek eltávolításának szimulációja |
-| `12_atfedes_koteserosseg.png` | Szomszédsági átfedés a kötéserő függvényében |
-| `13_koteserosseg_h_index.png` | Átlagos kötéserő és h-index |
-| `14_kvartilisek.png` | Cikkek folyóirat-kvartilis szerint |
-| `15_sajat_folyoirat.png` | A leggyakoribb folyóirat részesedése és hivatkozottsága |
-| `16_halozat_minoseg.png` | Hálózati és tudományos mutatók karonként |
+| `12_kvartilisek.png` | Cikkek folyóirat-kvartilis szerint |
+| `13_sajat_folyoirat.png` | A leggyakoribb folyóirat részesedése és hivatkozottsága |
+| `14_halozat_minoseg.png` | Hálózati és tudományos mutatók karonként |
+| `15_atfedes_koteserosseg.png` | Szomszédsági átfedés a kötéserő függvényében |
+| `16_koteserosseg_h_index.png` | Átlagos kötéserő és h-index |

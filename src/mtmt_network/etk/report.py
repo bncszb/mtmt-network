@@ -48,11 +48,11 @@ FIGURES = {
     "09_brokerek": "A legnagyobb közöttiségű szerzők",
     "10_brokerek_halozaton": "A brókerek helye a közös hálózatban",
     "11_brokerek_kiesese": "Brókerek eltávolításának szimulációja",
-    "12_atfedes_koteserosseg": "Szomszédsági átfedés a kötéserő függvényében",
-    "13_koteserosseg_h_index": "Átlagos kötéserő és h-index",
-    "14_kvartilisek": "Cikkek folyóirat-kvartilis szerint",
-    "15_sajat_folyoirat": "A leggyakoribb folyóirat részesedése és hivatkozottsága",
-    "16_halozat_minoseg": "Hálózati és tudományos mutatók karonként",
+    "12_kvartilisek": "Cikkek folyóirat-kvartilis szerint",
+    "13_sajat_folyoirat": "A leggyakoribb folyóirat részesedése és hivatkozottsága",
+    "14_halozat_minoseg": "Hálózati és tudományos mutatók karonként",
+    "15_atfedes_koteserosseg": "Szomszédsági átfedés a kötéserő függvényében",
+    "16_koteserosseg_h_index": "Átlagos kötéserő és h-index",
 }
 
 
@@ -149,13 +149,13 @@ def run(authorships: Path, authors: Path, out: Path) -> None:
             P.draw_network, h=h, pos=pos, highlight=broker_ids
         ),
         "11_brokerek_kiesese": partial(P.draw_removal, table=removal),
-        "12_atfedes_koteserosseg": partial(P.draw_overlap, asym=asym, sym=sym),
-        "13_koteserosseg_h_index": partial(
+        "12_kvartilisek": partial(P.draw_quartiles, shares=quartiles),
+        "13_sajat_folyoirat": partial(P.draw_journals, concentration=journals),
+        "14_halozat_minoseg": partial(P.draw_network_vs_quality, quality=quality),
+        "15_atfedes_koteserosseg": partial(P.draw_overlap, asym=asym, sym=sym),
+        "16_koteserosseg_h_index": partial(
             P.draw_ties_vs_h, authors=author_ties, bins=tie_bins
         ),
-        "14_kvartilisek": partial(P.draw_quartiles, shares=quartiles),
-        "15_sajat_folyoirat": partial(P.draw_journals, concentration=journals),
-        "16_halozat_minoseg": partial(P.draw_network_vs_quality, quality=quality),
     }
     assert set(draws) == set(FIGURES)
     for name, draw in draws.items():
@@ -631,47 +631,7 @@ def _deck(
         )
     )
 
-    # 16. Granovetter I
-    slides.append(
-        _slide(
-            "Granovetter I: kötéserő és szomszédsági átfedés",
-            _fig("12_atfedes_koteserosseg") + "<p class='takeaway'>"
-            f"Egyéni nézőpontból az erősebb kötés nagyobb átfedéssel jár "
-            f"(Spearman {_corr_cell(corr['Q_v']).replace('<br>', ', ')}): a gyenge kötések "
-            "a saját körön kívülre vezetnek, ahogy Granovetter jósolja. Szimmetrikus "
-            f"mérésnél is pozitív a kapcsolat (ρ = {num(corr['O_w'].rho, 2)}), a "
-            "„tudományos paradoxon” itt nem jelenik meg.</p>",
-            kicker="4. kérdés",
-        )
-    )
-
-    # 17. Granovetter II
-    rows = [
-        ["Átlagos kötéserő ⟨v⟩", _corr_cell(v_h_raw), _corr_cell(v_h_partial)],
-        ["Gyenge kötések aránya", _corr_cell(weak_raw), _corr_cell(weak_partial)],
-        [
-            "Karközi kapcsolatok aránya",
-            _corr_cell(cross_raw),
-            _corr_cell(cross_partial),
-        ],
-    ]
-    slides.append(
-        _slide(
-            "Granovetter II: gyenge kötések és h-index",
-            '<div class="cols wide-left"><div>'
-            + _fig("13_koteserosseg_h_index", size="s")
-            + "</div><div>"
-            + _table(["Mutató", "h-index", "cikkszámra kontrollálva"], rows, "compact")
-            + f"<p class='caption'>Spearman-korreláció, n = {num(v_h_raw.n)} kutató.</p>"
-            "<p class='takeaway'>A gyengébb kötésű kutatók h-indexe magasabb. A hatás "
-            "nagy része a termékenységből fakad, de a cikkszám kiszűrése után is "
-            "szignifikáns marad. A karközi kapcsolatok önmagukban nem járnak magasabb "
-            "h-indexszel.</p></div></div>",
-            kicker="4. kérdés",
-        )
-    )
-
-    # 18. Quality: quartiles
+    # 16. Quality: quartiles
     q_rows = [
         ("Cikkek", "articles", 0, False),
         ("D1+Q1 arány", "q1_share", 0, True),
@@ -685,7 +645,7 @@ def _deck(
         _slide(
             "Tudományos minőség karonként",
             '<div class="cols"><div>'
-            + _fig("14_kvartilisek", size="s")
+            + _fig("12_kvartilisek", size="s")
             + "</div><div>"
             + _table(
                 ["", *[_fac(f) for f in F]],
@@ -711,11 +671,11 @@ def _deck(
         )
     )
 
-    # 19. Own journal
+    # 17. Own journal
     slides.append(
         _slide(
             "Publikálás a „saját” lapban",
-            _fig("15_sajat_folyoirat")
+            _fig("13_sajat_folyoirat")
             + "<p class='takeaway'>"
             + (
                 "Minden karnál a leggyakoribb (jellemzően hazai, kvartilis nélküli) lap "
@@ -728,17 +688,57 @@ def _deck(
         )
     )
 
-    # 20. Network vs quality
+    # 18. Network vs quality
     slides.append(
         _slide(
             "Jobb hálózat = jobb tudomány?",
-            _fig("16_halozat_minoseg")
+            _fig("14_halozat_minoseg")
             + f"<p class='takeaway'>A legmagasabb átlagos h-index: {_fac(best_h)}; a "
             f"legtöbb D1+Q1 cikk: {_fac(best_q1)}; a legsűrűbb belső hálózat: "
             f"{_fac(best_connected)}. Négy karból nem lehet statisztikai következtetést "
-            "levonni; egyéni szinten (Granovetter II) viszont a hálózati pozíció "
-            "összefügg a teljesítménnyel.</p>",
+            "levonni, ezért a következő diákon egyéni szinten vizsgáljuk a hálózati "
+            "pozíció és a teljesítmény kapcsolatát.</p>",
             kicker="3. kérdés",
+        )
+    )
+
+    # 19. Granovetter I
+    slides.append(
+        _slide(
+            "Granovetter I: kötéserő és szomszédsági átfedés",
+            _fig("15_atfedes_koteserosseg") + "<p class='takeaway'>"
+            f"Egyéni nézőpontból az erősebb kötés nagyobb átfedéssel jár "
+            f"(Spearman {_corr_cell(corr['Q_v']).replace('<br>', ', ')}): a gyenge kötések "
+            "a saját körön kívülre vezetnek, ahogy Granovetter jósolja. Szimmetrikus "
+            f"mérésnél is pozitív a kapcsolat (ρ = {num(corr['O_w'].rho, 2)}), a "
+            "„tudományos paradoxon” itt nem jelenik meg.</p>",
+            kicker="4. kérdés",
+        )
+    )
+
+    # 20. Granovetter II
+    rows = [
+        ["Átlagos kötéserő ⟨v⟩", _corr_cell(v_h_raw), _corr_cell(v_h_partial)],
+        ["Gyenge kötések aránya", _corr_cell(weak_raw), _corr_cell(weak_partial)],
+        [
+            "Karközi kapcsolatok aránya",
+            _corr_cell(cross_raw),
+            _corr_cell(cross_partial),
+        ],
+    ]
+    slides.append(
+        _slide(
+            "Granovetter II: gyenge kötések és h-index",
+            '<div class="cols wide-left"><div>'
+            + _fig("16_koteserosseg_h_index", size="s")
+            + "</div><div>"
+            + _table(["Mutató", "h-index", "cikkszámra kontrollálva"], rows, "compact")
+            + f"<p class='caption'>Spearman-korreláció, n = {num(v_h_raw.n)} kutató.</p>"
+            "<p class='takeaway'>A gyengébb kötésű kutatók h-indexe magasabb. A hatás "
+            "nagy része a termékenységből fakad, de a cikkszám kiszűrése után is "
+            "szignifikáns marad. A karközi kapcsolatok önmagukban nem járnak magasabb "
+            "h-indexszel.</p></div></div>",
+            kicker="4. kérdés",
         )
     )
 
