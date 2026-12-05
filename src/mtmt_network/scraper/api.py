@@ -113,6 +113,7 @@ class MtmtClient:
         )
         self._max_retries = settings.max_retries
         self._delay = settings.request_delay
+        self._summary_url = settings.summary_url
 
     def __enter__(self) -> Self:
         return self
@@ -129,13 +130,25 @@ class MtmtClient:
         self._client.close()
 
     def get(self, path: str, params: Sequence[Param]) -> JSON:
-        query: list[Param] = [*params, ("format", "json")]
+        return cast(JSON, self._get_json(path, [*params, ("format", "json")]))
+
+    def author_summary(self, author_id: int) -> list[object]:
+        """Rows of the author's MTMT summary table (*összefoglaló táblázat*),
+        from the backend of the public profile page (``www.mtmt.hu``), not the
+        API. One request per author, no login needed."""
+        data = self._get_json(self._summary_url, [("author", author_id)])
+        if not isinstance(data, list):
+            raise TypeError(f"author {author_id}: unexpected summary {data!r:.200}")
+        return data
+
+    def _get_json(self, url: str, params: Sequence[Param]) -> object:
+        """GET with retries; ``url`` is a path under the API or an absolute URL."""
         for attempt in range(1, self._max_retries + 1):
             try:
-                resp = self._client.get(path, params=query)
+                resp = self._client.get(url, params=list(params))
                 resp.raise_for_status()
                 time.sleep(self._delay)
-                return cast(JSON, resp.json())
+                return resp.json()
             except (httpx.TransportError, httpx.HTTPStatusError) as exc:
                 retryable = (
                     not isinstance(exc, httpx.HTTPStatusError)

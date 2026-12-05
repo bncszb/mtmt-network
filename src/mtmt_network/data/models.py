@@ -185,6 +185,39 @@ class PublicationAuthorQuery(Base):
     author_id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
 
+class AuthorSummary(Base):
+    """An author's MTMT summary table (*összefoglaló táblázat*): career totals
+    over all their publications, as shown on their MTMT profile.
+
+    "Citations" here are citing publications (*idézők*) without dissertations
+    and other types, as in the table; ``independent`` excludes self-citations.
+    """
+
+    __tablename__ = "author_summaries"
+
+    author_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    h_index: Mapped[int | None]
+    """Hirsch index from all citations."""
+    h_index_independent: Mapped[int | None]
+    """Hirsch index from independent citations."""
+    articles: Mapped[int | None]
+    """I. Scientific journal articles."""
+    article_citations: Mapped[int | None]
+    article_citations_independent: Mapped[int | None]
+    scientific_publications: Mapped[int | None]
+    """All scientific publications (articles, books, chapters, conference
+    papers, abstracts, further scientific works)."""
+    scientific_citations: Mapped[int | None]
+    scientific_citations_independent: Mapped[int | None]
+    publications: Mapped[int | None]
+    """All publications, including educational and popular ones."""
+    citations: Mapped[int | None]
+    citations_independent: Mapped[int | None]
+    raw: Mapped[list[object] | None] = mapped_column(JSON)
+    """The backend's full response (rows of the table)."""
+    fetched_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
 ANY_TYPE = ""
 """``otype`` key value of a download without a publication type filter."""
 

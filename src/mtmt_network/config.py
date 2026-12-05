@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     db: Path = Path("data/mtmt.sqlite")
     """SQLite database file (``MTMT_DB``)."""
     api_base_url: str = "https://m2.mtmt.hu/api"
+    summary_url: str = "https://mtmt.hu/backend/200_backend.php"
+    """Backend of the authors' public summary table (h-index, citations)."""
     timeout: float = Field(60.0, gt=0)
     """HTTP timeout in seconds."""
     max_retries: int = Field(5, ge=1)

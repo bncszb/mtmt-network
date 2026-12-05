@@ -686,3 +686,65 @@ def test_csv_loader(tmp_path: Path) -> None:
         coauthor_graph(rows, LoadOptions(subtypes=None)).edges["10", "12"]["weight"]
         == 2
     )
+
+
+def _summary_rows(h_all: int, h_indep: int) -> list[object]:
+    rows: list[object] = [[0, "", 0, "", 0, ""] for _ in range(46)]
+    rows[0] = None
+    rows[1] = [90, "1,2", 1118, "3", 1403, "4"]
+    rows[23] = [145, "", 1160, "", 1507, ""]
+    rows[25] = [0, "", h_indep, "", h_all, ""]
+    rows[45] = [163, "", 1258, "", 1613, ""]
+    return rows
+
+
+class FakeSummaries:
+    def __init__(self) -> None:
+        self.calls: list[int] = []
+
+    def author_summary(self, author_id: int) -> list[object]:
+        self.calls.append(author_id)
+        if author_id == 3:
+            return []  # too short: skipped, not fatal
+        return _summary_rows(22, 18)
+
+
+def test_author_summaries(tmp_path: Path) -> None:
+    from mtmt_network.data.models import AuthorSummary
+    from mtmt_network.scraper.summaries import fetch_summaries, parse_summary
+
+    row = parse_summary(7, _summary_rows(22, 18))
+    assert (row.h_index, row.h_index_independent) == (22, 18)
+    assert (row.articles, row.article_citations_independent) == (90, 1118)
+    assert (row.publications, row.citations, row.citations_independent) == (
+        163,
+        1613,
+        1258,
+    )
+    assert row.scientific_publications == 145
+
+    sessions = make_session_factory(tmp_path / "s.sqlite")
+    client = FakeSummaries()
+    with sessions() as session:
+        assert fetch_summaries(session, client, [1, 2, 3, 1]) == 2
+        assert fetch_summaries(session, client, [1, 2, 3]) == 0  # 3 retried only
+        assert client.calls == [1, 2, 3, 3]
+        stored = session.get(AuthorSummary, 1)
+        assert stored is not None and stored.h_index_independent == 18
+
+
+def test_export_author_summaries(session: Session, tmp_path: Path) -> None:
+    import csv
+
+    from mtmt_network.data.export import export_author_summaries
+    from mtmt_network.scraper.summaries import fetch_summaries
+
+    _animation_db(session)  # authors 10, 11, 12 listed unit 4
+    fetch_summaries(session, FakeSummaries(), [10, 11])
+    out = tmp_path / "authors.csv"
+    report = export_author_summaries(session, [("A", [4])], 2011, 2014, out)
+    assert (report.authors, report.with_summary) == (3, 2)
+    rows = {r["author_mtid"]: r for r in csv.DictReader(out.open(encoding="utf-8"))}
+    assert rows["10"]["faculty"] == "A" and rows["10"]["h_index"] == "22"
+    assert rows["10"]["name"]
+    assert rows["12"]["h_index"] == ""  # not fetched

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Faculties of health sciences of four universities: core journal articles over
-# the last 15 years, into their own SQLite file. Only the faculties' own papers
+# Faculties of health sciences of four universities: core journal articles of
+# 2011-2025 (15 full years), into their own SQLite file. Only the faculties' own papers
 # are downloaded, not the pool's other publications (no `download-authors`).
 #
 #   PTE   10215  Egészségtudományi Kar, PTE ETK                     [2006-]
@@ -23,7 +23,7 @@ set -euo pipefail
 
 DB="${DB:-data/etk.sqlite}"
 FROM="${FROM:-2011}"
-TO="${TO:-2026}" # 2026 isn't complete yet
+TO="${TO:-2025}" # 2026 isn't complete yet (MTMT records keep arriving)
 TYPE="${TYPE:-JournalArticle}"
 PTE=10215
 SE=10287
@@ -47,5 +47,12 @@ run download $(printf -- '-i %s ' "${ALL[@]}") --from "$FROM" --to "$TO" --type 
 run status --db "$DB"
 
 echo "== CSV export -> out/etk_authorships.csv"
-run export -g PTE="$PTE" -g SE="$SE" -g SZTE="$SZTE" -g DE="$DE_IDS" \
+FACULTIES=(-g PTE="$PTE" -g SE="$SE" -g SZTE="$SZTE" -g DE="$DE_IDS")
+run export "${FACULTIES[@]}" \
     --from "$FROM" --to "$TO" --type "$TYPE" --db "$DB" -o out/etk_authorships.csv
+
+# Career h-index and citation totals of everyone who listed a faculty, from
+# their MTMT summary table (one request per person, restartable).
+echo "== Author summaries -> out/etk_authors.csv"
+run author-summaries "${FACULTIES[@]}" \
+    --from "$FROM" --to "$TO" --type "$TYPE" --db "$DB" -o out/etk_authors.csv

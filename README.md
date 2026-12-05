@@ -96,18 +96,31 @@ uv run mtmt-scraper animate -u 10377 -u 10383 -u 16680 --from 2011 --to 2020 \
 # 8. Flat CSV for analysis elsewhere: one row per author on each paper downloaded
 #    for the groups' units, paper fields repeated (co-authorship = self-join on
 #    publication_mtid). Columns: publication_mtid, year, title, subtype, journal,
-#    quartile, citations, author_mtid (empty if unregistered), name, group (the
+#    quartile, citations, independent_citations, author_mtid (empty if
+#    unregistered), name, group (the
 #    group(s) the author listed on that paper). Editors are left out.
 #    JournalArticle includes conference abstracts: filter on `subtype`.
 uv run mtmt-network export --db data/etk.sqlite -g PTE=10215 -g SE=10287 -g SZTE=11640 \
     -g DE=17182,17195,12434,17275,12438,22961 \
-    --from 2011 --to 2026 --type JournalArticle -o out/etk_authorships.csv
+    --from 2011 --to 2025 --type JournalArticle -o out/etk_authorships.csv
 #    (scripts/etk_compare.sh downloads and exports these four faculties)
 #    Load it back as a co-authorship graph without the database:
 #      from mtmt_network.graph import read_authorships, coauthor_graph, LoadOptions
 #      g = coauthor_graph(read_authorships("out/etk_authorships.csv"),
 #                         LoadOptions(subtypes=("Article",), groups_only=True))
 #    notebooks/etk_network.ipynb visualizes it (uv sync installs ipykernel).
+
+# 9. Career h-index and citation totals of the people who listed the groups on a
+#    stored paper in the window, from each person's MTMT summary table
+#    (összefoglaló táblázat). One request per person, restartable (--refresh to
+#    re-fetch). -o writes one row per person: author_mtid, name, faculty (home
+#    group, the one listed most often), h_index, h_index_independent, articles,
+#    article_citations[_independent], scientific_publications,
+#    scientific_citations[_independent], publications, citations[_independent].
+#    Citations = citing publications without dissertations, as in the table.
+uv run mtmt-network author-summaries --db data/etk.sqlite -g PTE=10215 -g SE=10287 \
+    -g SZTE=11640 -g DE=17182,17195,12434,17275,12438,22961 \
+    --from 2011 --to 2025 --type JournalArticle -o out/etk_authors.csv
 
 # Semmelweis-internal co-authorship network, nodes tagged with their main department:
 uv run mtmt-scraper graph -i 252 -a 252 --from 2020 --to 2024 -o out/se_internal.graphml
@@ -140,6 +153,13 @@ uv run mtmt-scraper graph -i 252 -a 252 --level institute --unit-depth 1 -o out/
   - `institutes crawl`: works per unit, using `institutes.children_fetched_at` as the marker.
 * Everything is an upsert keyed by MTMT `mtid`. A publication's authorships (and so their
   affiliations) are replaced wholesale whenever the publication is fetched again.
+* **Summary tables.** The h-index is not in the API. The public profile page
+  (`m2.mtmt.hu/gui2/?type=authors&sel=ID&view=pubTable`) loads its table from
+  `mtmt.hu/backend/200_backend.php?author=ID` (`MTMT_SUMMARY_URL`) without login: a JSON
+  list with one entry per table row, `[count, ids, independent citations, ids, all
+  citations, ids]`. Row 25 is the Hirsch index. The values match an h-index computed from
+  the author's publications' `citationCount` / `independentCitationCount`. Impact factor
+  is not public in MTMT (journals only have a `noIF` flag).
 * API responses are validated with pydantic models (`schemas.py`).
 * The schema is created with `create_all`. There are no migrations, so after a schema change
   start with a new DB file.
@@ -156,6 +176,7 @@ uv run mtmt-scraper graph -i 252 -a 252 --level institute --unit-depth 1 -o out/
 | `authorship_affiliations` | authorship → MTMT unit(s) listed on that paper |
 | `publication_institutes` | which institute download(s) a paper came from |
 | `sync_state` | download cursor per (institute, year, core filter) |
+| `author_summaries` | per author: h-index (all / independent citations), article, scientific and all publication counts with their citations, raw summary table |
 
 ## Graph
 

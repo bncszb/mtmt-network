@@ -10,9 +10,9 @@ import typer
 
 from mtmt_network.config import Settings, get_settings
 from mtmt_network.data.affiliations import count_missing
-from mtmt_network.data.authors import affiliated_authors
+from mtmt_network.data.authors import affiliated_authors, home_groups
 from mtmt_network.data.db import make_session_factory
-from mtmt_network.data.export import export_authorships
+from mtmt_network.data.export import export_author_summaries, export_authorships
 from mtmt_network.data.institutes import find_institutes, institute_tree
 from mtmt_network.data.stats import author_sync_summary, sync_summary, table_counts
 from mtmt_network.graph import (
@@ -40,6 +40,7 @@ from mtmt_network.scraper.institutes import (
     crawl_institute_tree,
     update_institutes,
 )
+from mtmt_network.scraper.summaries import SummaryProgress, fetch_summaries
 
 app = typer.Typer(
     help="Download MTMT publications into SQLite and build co-authorship graphs.",
@@ -575,6 +576,73 @@ def export_cmd(
             otype=otype,
         )
     typer.echo(f"{report.publications} papers, {report.rows} rows -> {report.path}")
+
+
+@app.command("author-summaries")
+def author_summaries_cmd(
+    groups: Annotated[
+        list[str],
+        typer.Option(
+            "--group",
+            "-g",
+            help="NAME=ID[,ID]: select the people who listed these units "
+            "(or sub-units) on a stored paper in the window (repeatable).",
+        ),
+    ],
+    year_from: Annotated[int, typer.Option("--from", help="First year (inclusive).")],
+    year_to: Annotated[int, typer.Option("--to", help="Last year (inclusive).")],
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            dir_okay=False,
+            help="Also write one CSV row per person: home group and totals.",
+        ),
+    ] = None,
+    db: DbOption = None,
+    otype: TypeOption = None,
+    refresh: Annotated[
+        bool, typer.Option("--refresh", help="Re-fetch people already stored.")
+    ] = False,
+    list_only: Annotated[
+        bool, typer.Option("--list", help="Only count the selected people.")
+    ] = False,
+) -> None:
+    """Fetch each person's MTMT summary table: career h-index (all and
+    independent citations), publication and citation totals.
+
+    One request per person to the backend of the public profile page.
+    Restartable: people already stored are skipped.
+    """
+    cfg = _settings(db)
+    sessions = make_session_factory(cfg.db)
+    parsed = [_parse_group(g) for g in groups]
+    with sessions() as session:
+        people = sorted(
+            home_groups(session, dict(parsed), year_from, year_to, otype=otype)
+        )
+    typer.echo(f"{len(people)} people listed {', '.join(n for n, _ in parsed)}.")
+    if list_only or not people:
+        return
+
+    def report(p: SummaryProgress) -> None:
+        if p.error:
+            typer.echo(f"  [{p.index}/{p.of}] {p.author_id}: skipped ({p.error})")
+        else:
+            typer.echo(f"  [{p.index}/{p.of}] {p.author_id}: h-index {p.h_index}")
+
+    with MtmtClient(cfg) as client, sessions() as session:
+        n = fetch_summaries(
+            session, client, people, refresh=refresh, on_progress=report
+        )
+    typer.echo(f"Fetched {n} summary tables this run.")
+    if output is not None:
+        with sessions() as session:
+            r = export_author_summaries(
+                session, parsed, year_from, year_to, output, otype=otype
+            )
+        typer.echo(f"{r.authors} people ({r.with_summary} with summary) -> {r.path}")
 
 
 @app.command("animate")

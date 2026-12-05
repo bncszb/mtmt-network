@@ -17,10 +17,13 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from mtmt_network.data.authors import home_groups
 from mtmt_network.data.institutes import subtree_depths
 from mtmt_network.data.models import (
+    Author,
     Authorship,
     AuthorshipAffiliation,
+    AuthorSummary,
     Publication,
     PublicationInstitute,
 )
@@ -43,6 +46,8 @@ class AuthorshipExport:
     quartile: str | None
     """Best SJR quartile of the journal."""
     citations: int | None
+    independent_citations: int | None
+    """Citations excluding self-citations."""
     author_mtid: int | None
     """Empty for authors without an MTMT profile."""
     name: str
@@ -126,6 +131,7 @@ def export_authorships(
                     journal=p.journal,
                     quartile=p.best_quartile,
                     citations=p.citation_count,
+                    independent_citations=p.independent_citation_count,
                     author_mtid=s.author_id,
                     name=name or (s.label or ""),
                     group=SEP.join(g for g in order if g in listed[s.mtid]),
@@ -133,3 +139,65 @@ def export_authorships(
                 w.writerow(astuple(row))
                 rows += 1
     return ExportReport(len(pubs), rows, path)
+
+
+SUMMARY_FIELDS = [
+    "h_index",
+    "h_index_independent",
+    "articles",
+    "article_citations",
+    "article_citations_independent",
+    "scientific_publications",
+    "scientific_citations",
+    "scientific_citations_independent",
+    "publications",
+    "citations",
+    "citations_independent",
+]
+"""Columns of :class:`AuthorSummary` in the author export."""
+
+
+@dataclass(frozen=True, slots=True)
+class AuthorExportReport:
+    authors: int
+    with_summary: int
+    path: Path
+
+
+def export_author_summaries(
+    session: Session,
+    groups: Groups,
+    year_from: int,
+    year_to: int,
+    path: Path,
+    *,
+    otype: str | None = None,
+) -> AuthorExportReport:
+    """One row per registered author who listed one of the groups on a paper
+    in ``[year_from, year_to]``: their home group (the one listed most often)
+    and their career totals from the MTMT summary table (empty if not
+    fetched)."""
+    home = home_groups(session, dict(groups), year_from, year_to, otype=otype)
+    ids = sorted(home)
+    labels: dict[int, str] = {}
+    summaries: dict[int, AuthorSummary] = {}
+    for chunk in chunks(ids):
+        for mtid, label in session.execute(
+            select(Author.mtid, Author.label).where(Author.mtid.in_(chunk))
+        ):
+            labels[mtid] = label
+        summaries.update(
+            (s.author_id, s)
+            for s in session.scalars(
+                select(AuthorSummary).where(AuthorSummary.author_id.in_(chunk))
+            )
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["author_mtid", "name", "faculty", *SUMMARY_FIELDS])
+        for a in ids:
+            summary = summaries.get(a)
+            values = [getattr(summary, c) if summary else None for c in SUMMARY_FIELDS]
+            w.writerow([a, labels.get(a, ""), home[a], *values])
+    return AuthorExportReport(len(ids), len(summaries), path)
